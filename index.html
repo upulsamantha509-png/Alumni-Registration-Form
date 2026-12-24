@@ -150,40 +150,44 @@
                 <div id="hdr-logo-box"
                     class="bg-amber-500/20 border border-amber-400/40 w-12 h-12 p-2.5 rounded-xl shrink-0 flex items-center justify-center overflow-hidden">
                     <i id="hdr-logo-icon" data-lucide="file-edit" class="w-7 h-7 text-amber-400"></i>
-                    <img id="hdr-logo-img" src="" alt="Logo" class="w-full h-full object-cover hidden">
+                    <img id="hdr-logo-img" src="logo.png" alt="Logo" class="w-full h-full object-cover hidden"
+                        onload="this.classList.remove('hidden'); document.getElementById('hdr-logo-icon').classList.add('hidden'); document.getElementById('hdr-logo-box').classList.remove('p-2.5');"
+                        onerror="this.classList.add('hidden'); document.getElementById('hdr-logo-icon').classList.remove('hidden'); document.getElementById('hdr-logo-box').classList.add('p-2.5');">
                 </div>
                 <div>
-                    <h1 id="hdr-title" class="text-lg sm:text-xl font-bold tracking-tight text-white" data-i18n="hdr_title">
+                    <h1 id="hdr-title" class="text-lg sm:text-xl font-bold tracking-tight text-white"
+                        data-i18n="hdr_title">
                         ආදි ශිෂ්‍ය තොරතුරු පෝරමය
                     </h1>
                     <p id="hdr-subtitle" class="text-xs sm:text-sm text-slate-300" data-i18n="hdr_subtitle">
                         සීවලී &bull; ශාන්ත ඇලෝසියස් &bull; ප්‍රෙගසන් &bull; කර්නාරාමය &bull; සුමනා බාලිකා
                     </p>
-                    <p id="hdr-tagline" class="text-[11px] sm:text-xs font-medium text-amber-300 mt-1 leading-snug" data-i18n="hdr_tagline">
+                    <p id="hdr-tagline" class="text-[11px] sm:text-xs font-medium text-amber-300 mt-1 leading-snug"
+                        data-i18n="hdr_tagline">
                         මිනිපුර සටනට සහභාගී වූවන් සඳහා තොරතුරු පත්‍රය
                     </p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                    <!-- Save Status -->
-                    <div id="save-status"
-                        class="flex items-center gap-2 bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700 text-xs sm:text-sm">
-                        <i data-lucide="cloud" class="w-4 h-4 text-slate-400" id="save-icon"></i>
-                        <span id="save-text" class="text-slate-300" data-i18n="save_must">සුරැකිය යුතුය</span>
-                    </div>
-                    <!-- Records Page Icon -->
-                    <a href="records.html" title="Records Added" aria-label="Records Added"
-                        class="flex items-center justify-center bg-slate-800/80 hover:bg-slate-700 p-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white transition">
-                        <i data-lucide="list-checks" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                    </a>
-                    <!-- Settings Icon -->
-                    <a href="settings.html" title="Settings" aria-label="Settings"
-                        class="flex items-center justify-center bg-slate-800/80 hover:bg-slate-700 p-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white transition">
-                        <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                    </a>
+                <!-- Save Status -->
+                <div id="save-status"
+                    class="flex items-center gap-2 bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700 text-xs sm:text-sm">
+                    <i data-lucide="cloud" class="w-4 h-4 text-slate-400" id="save-icon"></i>
+                    <span id="save-text" class="text-slate-300" data-i18n="save_must">සුරැකිය යුතුය</span>
                 </div>
+                <!-- Records Page Icon -->
+                <a href="records.html" title="Records Added" aria-label="Records Added"
+                    class="flex items-center justify-center bg-slate-800/80 hover:bg-slate-700 p-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white transition">
+                    <i data-lucide="list-checks" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </a>
+                <!-- Settings Icon -->
+                <a href="settings.html" title="Settings" aria-label="Settings"
+                    class="flex items-center justify-center bg-slate-800/80 hover:bg-slate-700 p-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white transition">
+                    <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </a>
             </div>
+        </div>
     </header>
 
     <!-- Toast Notification Container -->
@@ -229,8 +233,6 @@
                 <!-- 1. School Dropdown Selection -->
                 <div class="field-block">
                     <label for="school" class="block field-label font-semibold text-slate-800">
-                        <span data-i18n="f_school">1. පාසල තෝරන්න (Select School)</span> <span
-                            class="text-red-500">*</span>
                         <span id="school-label-text" data-i18n="f_school">1. පාසල තෝරන්න (Select School)</span> <span
                             class="text-red-500">*</span>
                     </label>
@@ -612,11 +614,6 @@
                 logoImg.classList.remove('hidden');
                 logoIcon.classList.add('hidden');
                 logoBox.classList.remove('p-2.5');
-            } else {
-                logoImg.src = '';
-                logoImg.classList.add('hidden');
-                logoIcon.classList.remove('hidden');
-                logoBox.classList.add('p-2.5');
             }
 
             if (Array.isArray(cfg.schools) && cfg.schools.length > 0) {
