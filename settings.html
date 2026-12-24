@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="si">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>සැකසුම් සහ දත්ත කළමනාකරණය | Settings</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Sinhala, Noto Sans Tamil & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .lang-btn {
+            transition: all .15s ease;
+        }
+
+        .lang-btn.active {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            border-color: #1e3a8a;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center p-3 sm:p-6">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"
+        class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Password Lock Screen -->
+    <section id="auth-gate" class="w-full max-w-sm my-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="bg-blue-50 border border-blue-200 p-2.5 rounded-xl text-blue-800">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-bold text-slate-900" data-i18n="auth_title">සැකසුම් පිටුව (Locked)</h1>
+                <p class="text-xs text-slate-500" data-i18n="auth_subtitle">පිවිසීමට මුරපදය ඇතුළත් කරන්න.</p>
+            </div>
+        </div>
+        <form id="auth-form" class="space-y-3">
+            <div>
+                <input type="password" id="auth-password" autocomplete="current-password" placeholder="Password"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                <p id="auth-error" class="text-xs text-red-600 mt-1.5 hidden" data-i18n="auth_error">මුරපදය වැරදියි.
+                    නැවත උත්සාහ කරන්න.</p>
+            </div>
+            <button type="submit"
+                class="w-full bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer"
+                data-i18n="auth_btn">
+                විවෘත කරන්න (Unlock)
+            </button>
+        </form>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+            <a href="index.html" class="text-xs font-medium text-slate-500 hover:text-blue-800 transition"
+                data-i18n="btn_back_form">පෝරමයට</a>
+        </div>
+    </section>
+
+    <main id="settings-main" class="w-full mx-auto space-y-5 hidden" style="max-width: 760px;">
+
+        <!-- Settings Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <!-- Header -->
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <div class="min-w-0">
+                        <h1 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="settings" class="w-5 h-5 text-blue-800"></i>
+                            <span data-i18n="settings_title">සැකසුම් සහ දත්ත කළමනාකරණය (Settings)</span>
+                        </h1>
+                        <p class="text-xs text-slate-500 mt-0.5" data-i18n="settings_subtitle">
+                            දත්ත අපනයනය, ආයාත කිරීම සහ Google Sheet සම්බන්ධතාවය කළමනාකරණය කරන්න.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="record-counter"
+                            class="shrink-0 bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-full border border-amber-200">
+                            දත්ත 0
+                        </span>
+                        <a href="records.html"
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">
+                            <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            <span data-i18n="btn_records">දත්ත ලැයිස්තුව</span>
+                        </a>
+                        <a href="index.html"
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="btn_back_form">පෝරමයට</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Language switcher -->
+                <div class="flex items-center gap-2 mt-3" role="group" aria-label="Language">
+                    <span class="text-[11px] text-slate-500 mr-1" data-i18n="lang_label">භාෂාව:</span>
+                    <button type="button"
+                        class="lang-btn active text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                        data-lang="si">සිංහල</button>
+                    <button type="button"
+                        class="lang-btn text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                        data-lang="en">English</button>
+                    <button type="button"
+                        class="lang-btn text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                        data-lang="ta">தமிழ்</button>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-5">
+                <!-- Export & Import Buttons -->
+                <div>
+                    <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3"
+                        data-i18n="data_actions_title">
+                        දත්ත බාගත කිරීම සහ විවෘත කිරීම (Export &amp; Import)
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button onclick="exportToExcelCSV()"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span data-i18n="btn_save_excel">Excel ලෙස බාගන්න (.csv)</span>
+                        </button>
+                        <button onclick="exportToHTML()"
+                            class="bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span data-i18n="btn_save_html">දත්ත සුරකින්න (.html)</span>
+                        </button>
+                        <button onclick="loadFromHTML()"
+                            class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span data-i18n="btn_import_html">පෙර ගොනුවක් අරින්න</span>
+                        </button>
+                        <input type="file" id="html-import-input" accept=".html,text/html" class="hidden">
+                    </div>
+                </div>
+
+                <!-- Google Apps Script URL Setting -->
+                <div class="pt-4 border-t border-slate-200">
+                    <label for="script-url-input"
+                        class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
+                        data-i18n="sync_title">
+                        Google Sheets Web App URL
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="script-url-input"
+                            placeholder="https://script.google.com/macros/s/.../exec"
+                            class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        <button type="button" onclick="saveScriptUrl()"
+                            class="bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg text-sm transition cursor-pointer shrink-0"
+                            data-i18n="btn_save_url">
+                            සුරකින්න
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5" data-i18n="sync_hint">
+                        Google Apps Script Web App URL එක මෙහි ඇතුළත් කර සුරකින්න. පෝරමයෙන් යවන දත්ත සෘජුවම Google Sheet
+                        වෙත යැවේ.
+                    </p>
+                </div>
+
+                <!-- Form & Header Customization -->
+                <div class="pt-4 border-t border-slate-200 space-y-3">
+                    <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider" data-i18n="cfg_section_title">
+                        පෝරමයේ ශීර්ෂය සහ පාසල් සැකසුම් (Header &amp; Form Settings)
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="cfg-hdr-title" class="block text-xs font-semibold text-slate-700 mb-1"
+                                data-i18n="cfg_hdr_title">ශීර්ෂ මාතෘකාව (Header Title)</label>
+                            <input type="text" id="cfg-hdr-title" placeholder="Alumni Information Form"
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+                        <div>
+                            <label for="cfg-card-title" class="block text-xs font-semibold text-slate-700 mb-1"
+                                data-i18n="cfg_card_title">පෝරමයේ මාතෘකාව (Form Title)</label>
+                            <input type="text" id="cfg-card-title" placeholder="Alumni Registration Form"
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+                        <div>
+                            <label for="cfg-hdr-subtitle" class="block text-xs font-semibold text-slate-700 mb-1"
+                                data-i18n="cfg_hdr_subtitle">උප මාතෘකාව (Header Subtitle)</label>
+                            <input type="text" id="cfg-hdr-subtitle" placeholder="Sivali • St. Aloysius' • Fergusson..."
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+                        <div>
+                            <label for="cfg-hdr-tagline" class="block text-xs font-semibold text-slate-700 mb-1"
+                                data-i18n="cfg_hdr_tagline">විස්තර පේළිය (Tagline)</label>
+                            <input type="text" id="cfg-hdr-tagline" placeholder="Information sheet for..."
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="cfg-school-label" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <span data-i18n="cfg_school_label">පාසල තේරීමේ ක්ෂේත්‍ර නාමය (Select School
+                                    Label)</span> <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="cfg-school-label" placeholder="1. පාසල තෝරන්න (Select School)"
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5"
+                            data-i18n="cfg_logo_label">ලාංඡනය උඩුගත කරන්න (Upload Logo)</label>
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <div
+                                class="w-12 h-12 rounded-xl border border-slate-300 bg-slate-900 flex items-center justify-center overflow-hidden shrink-0">
+                                <img id="cfg-logo-preview" src="" alt="Logo Preview"
+                                    class="w-full h-full object-cover hidden">
+                                <i id="cfg-logo-placeholder" data-lucide="file-edit" class="w-6 h-6 text-amber-400"></i>
+                            </div>
+                            <input type="file" id="cfg-logo-input" accept="image/*" class="hidden">
+                            <button type="button" onclick="document.getElementById('cfg-logo-input').click()"
+                                class="bg-slate-800 hover:bg-slate-700 text-white font-medium py-2 px-3.5 rounded-lg text-xs transition cursor-pointer inline-flex items-center gap-1.5">
+                                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                                <span data-i18n="btn_upload_logo">ලාංඡනය තෝරන්න</span>
+                            </button>
+                            <button type="button" id="btn-remove-logo" onclick="removeLogo()"
+                                class="bg-red-50 hover:bg-red-100 text-red-700 font-medium py-2 px-3 rounded-lg text-xs transition cursor-pointer hidden"
+                                data-i18n="btn_remove_logo">
+                                ඉවත් කරන්න
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="cfg-schools" class="block text-xs font-semibold text-slate-700 mb-1"
+                            data-i18n="cfg_schools">පාසල් ලැයිස්තුව (Schools - පේළියකට එක බැගින්)</label>
+                        <textarea id="cfg-schools" rows="3"
+                            placeholder="Sivali Central College&#10;St. Aloysius' College"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition"></textarea>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="saveFormConfig()"
+                            class="bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg text-sm transition cursor-pointer"
+                            data-i18n="btn_save_cfg">
+                            වෙනස්කම් සුරකින්න
+                        </button>
+                        <button type="button" onclick="resetFormConfig()"
+                            class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2 px-4 rounded-lg text-sm transition cursor-pointer"
+                            data-i18n="btn_reset_cfg">
+                            පෙරනිමි තත්ත්වයට
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'sivali_aloysius_entry_form_v2';
+        const LANG_KEY = 'sivali_aloysius_entry_form_lang_v2';
+        const SCRIPT_URL_KEY = 'sivali_aloysius_script_url_v2';
+        const FORM_CONFIG_KEY = 'sivali_aloysius_form_config_v2';
+        const AUTH_SESSION_KEY = 'sivali_aloysius_settings_unlocked_v2';
+        const SETTINGS_PASSWORD = 'samantha123';
+        const EXPORT_SOURCE = 'Minipura Alumni Entry Form (5 Schools)';
+        const EXPORT_FORMAT = 'sivali-aloysius-alumni/v2';
+
+        let pendingRecords = [];
+        let recordIdToDelete = null;
+        let currentLang = 'si';
+
+        function safeCreateIcons() {
+            try { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); }
+            catch (e) { }
+        }
+
+        const SCHOOL_SHORT_LABELS = {
+            "Sivali Central College": { si: "සීවලී", en: "Sivali", ta: "சீவலி", cls: "bg-red-50 text-red-900 border-red-200" },
+            "St. Aloysius' College": { si: "ඇලෝසියස්", en: "Aloysius", ta: "அலோசியஸ்", cls: "bg-blue-50 text-blue-900 border-blue-200" },
+            "Fergusson High School": { si: "ප්‍රෙගසන්", en: "Fergusson", ta: "பெர்குசன்", cls: "bg-purple-50 text-purple-900 border-purple-200" },
+            "Jesus Pilindage Karnaramaya": { si: "කර්නාරාමය", en: "Karnaramaya", ta: "கர்ணாராமய", cls: "bg-amber-50 text-amber-900 border-amber-200" },
+            "Sumana Balika Vidyalaya": { si: "සුමනා බාලිකා", en: "Sumana Balika", ta: "சுமனா பாலிகா", cls: "bg-emerald-50 text-emerald-900 border-emerald-200" }
+        };
+
+        const TRANSLATIONS = {
+            si: {
+                auth_title: 'සැකසුම් පිටුව (Locked)',
+                auth_subtitle: 'පිවිසීමට මුරපදය ඇතුළත් කරන්න.',
+                auth_error: 'මුරපදය වැරදියි. නැවත උත්සාහ කරන්න.',
+                auth_btn: 'විවෘත කරන්න (Unlock)',
+                settings_title: 'සැකසුම් සහ දත්ත කළමනාකරණය (Settings)',
+                settings_subtitle: 'දත්ත අපනයනය, ආයාත කිරීම සහ Google Sheet සම්බන්ධතාවය කළමනාකරණය කරන්න.',
+                btn_back_form: 'පෝරමයට',
+                btn_records: 'දත්ත ලැයිස්තුව',
+                lang_label: 'භාෂාව:',
+                data_actions_title: 'දත්ත බාගත කිරීම සහ විවෘත කිරීම (Export & Import)',
+                btn_save_excel: 'Excel ලෙස බාගන්න (.csv)',
+                btn_save_html: 'දත්ත සුරකින්න (.html)',
+                btn_import_html: 'පෙර ගොනුවක් අරින්න',
+                sync_title: 'Google Sheets Web App URL',
+                btn_save_url: 'සුරකින්න',
+                sync_hint: 'Google Apps Script Web App URL එක මෙහි ඇතුළත් කර සුරකින්න. පෝරමයෙන් යවන දත්ත සෘජුවම Google Sheet වෙත යැවේ.',
+                records_title: 'එක් කළ දත්ත ලැයිස්තුව',
+                btn_clear_all: 'සියල්ල මකන්න',
+                col_name: 'නම', col_school: 'පාසල', col_gender: 'ලිංගය', col_age: 'වයස', col_year: 'වර්ෂය', col_action: 'ක්‍රියා',
+                modal_title: 'දත්ත ඉවත් කිරීම',
+                modal_body: 'මෙම තොරතුර ලැයිස්තුවෙන් ඉවත් කිරීමට අවශ්‍ය බව විශ්වාසද?',
+                btn_cancel: 'අවලංගු කරන්න',
+                btn_remove: 'ඉවත් කරන්න',
+                counter: 'දත්ත {n}',
+                toast_url_saved: 'Google Sheet URL සුරැකිණි!',
+                toast_url_cleared: 'Google Sheet URL ඉවත් කරන ලදී.',
+                toast_url_invalid: 'කරුණාකර වලංගු https:// URL එකක් ඇතුළත් කරන්න.',
+                toast_url_not_script: 'මෙය Google Drive/Sheet සබැඳියකි. ස්වයංක්‍රීයව දත්ත යැවීමට Apps Script Web App (/exec) URL එක භාවිතා කරන්න.',
+                cfg_section_title: 'පෝරමයේ ශීර්ෂය සහ පාසල් සැකසුම් (Header & Form Settings)',
+                cfg_hdr_title: 'ශීර්ෂ මාතෘකාව (Header Title)',
+                cfg_card_title: 'පෝරමයේ මාතෘකාව (Form Title)',
+                cfg_hdr_subtitle: 'උප මාතෘකාව (Header Subtitle)',
+                cfg_hdr_tagline: 'විස්තර පේළිය (Tagline)',
+                cfg_school_label: 'පාසල තේරීමේ ක්ෂේත්‍ර නාමය (Select School Label)',
+                cfg_logo_label: 'ලාංඡනය උඩුගත කරන්න (Upload Logo)',
+                btn_upload_logo: 'ලාංඡනය තෝරන්න',
+                btn_remove_logo: 'ඉවත් කරන්න',
+                cfg_schools: 'පාසල් ලැයිස්තුව (පේළියකට එක බැගින්)',
+                btn_save_cfg: 'වෙනස්කම් සුරකින්න',
+                btn_reset_cfg: 'පෙරනිමි තත්ත්වයට',
+                toast_cfg_saved: 'පෝරමයේ සැකසුම් සුරැකිණි!',
+                toast_cfg_reset: 'පෙරනිමි සැකසුම් ප්‍රතිසාධනය කරන ලදී.',
+                toast_removed: 'තොරතුරු ඉවත් කරන ලදී.',
+                confirm_clear_all: 'ලැයිස්තුවේ ඇති සියලුම දත්ත ඉවත් කරන්නද?',
+                toast_cleared_all: 'සියලුම දත්ත ඉවත් කරන ලදී.',
+                toast_no_export: 'අපනයනය කිරීමට දත්ත කිසිවක් නොමැත. පළමුව පෝරමයෙන් දත්ත එක් කරන්න.',
+                toast_exported: '{n} දත්ත HTML ගොනුවක් ලෙස බාගත විය!',
+                toast_excel: '{n} දත්ත Excel (.csv) ගොනුවක් ලෙස බාගත විය!',
+                toast_imported: 'ගොනුවෙන් {n} දත්ත එක් විය.',
+                toast_import_err: 'ගොනුව කියවිය නොහැක. වලංගු HTML ගොනුවක් තෝරන්න.',
+                rec_gender_male: 'පුරුෂ', rec_gender_female: 'ස්ත්‍රී', rec_gender_dash: '—', rec_delete_title: 'ඉවත් කරන්න'
+            },
+            en: {
+                auth_title: 'Settings Locked',
+                auth_subtitle: 'Enter the password to access settings.',
+                auth_error: 'Incorrect password. Please try again.',
+                auth_btn: 'Unlock',
+                settings_title: 'Settings & Data Management',
+                settings_subtitle: 'Export, import, and manage your Google Sheets sync URL.',
+                btn_back_form: 'Back to Form',
+                btn_records: 'Records Added',
+                lang_label: 'Language:',
+                data_actions_title: 'Export & Import Data',
+                btn_save_excel: 'Download Excel (.csv)',
+                btn_save_html: 'Save Data (.html)',
+                btn_import_html: 'Open Previous File',
+                sync_title: 'Google Sheets Web App URL',
+                btn_save_url: 'Save',
+                sync_hint: 'Paste your Google Apps Script Web App URL here and save. Entries submitted on the form will sync directly to Google Sheets.',
+                records_title: 'Records Added',
+                btn_clear_all: 'Clear all',
+                col_name: 'Name', col_school: 'School', col_gender: 'Gender', col_age: 'Age', col_year: 'Year', col_action: 'Action',
+                modal_title: 'Remove Data',
+                modal_body: 'Are you sure you want to remove this entry?',
+                btn_cancel: 'Cancel',
+                btn_remove: 'Remove',
+                counter: 'Records {n}',
+                toast_url_saved: 'Google Sheet URL saved!',
+                toast_url_cleared: 'Google Sheet URL cleared.',
+                toast_url_invalid: 'Please enter a valid https:// URL.',
+                toast_url_not_script: 'This looks like a Drive/Sheet view link. Use an Apps Script Web App (/exec) URL to save submissions automatically.',
+                cfg_section_title: 'Header & Form Settings',
+                cfg_hdr_title: 'Header Title',
+                cfg_card_title: 'Form Title',
+                cfg_hdr_subtitle: 'Header Subtitle',
+                cfg_hdr_tagline: 'Header Tagline',
+                cfg_school_label: 'Select School Field Label',
+                cfg_logo_label: 'Upload Header Logo',
+                btn_upload_logo: 'Choose Logo',
+                btn_remove_logo: 'Remove Logo',
+                cfg_schools: 'Schools List (one per line)',
+                btn_save_cfg: 'Save Changes',
+                btn_reset_cfg: 'Reset to Defaults',
+                toast_cfg_saved: 'Form settings saved!',
+                toast_cfg_reset: 'Default settings restored.',
+                toast_removed: 'Entry removed.',
+                confirm_clear_all: 'Remove all records?',
+                toast_cleared_all: 'All data cleared.',
+                toast_no_export: 'No data to export. Add a record on the form first.',
+                toast_exported: '{n} records downloaded as HTML!',
+                toast_excel: '{n} records downloaded as Excel (.csv)!',
+                toast_imported: '{n} records imported.',
+                toast_import_err: 'Invalid HTML file.',
+                rec_gender_male: 'Male', rec_gender_female: 'Female', rec_gender_dash: '—', rec_delete_title: 'Remove'
+            },
+            ta: {
+                auth_title: 'அமைப்புகள் பூட்டப்பட்டுள்ளன',
+                auth_subtitle: 'உள்ளே செல்ல கடவுச்சொல்லை உள்ளிடவும்.',
+                auth_error: 'தவறான கடவுச்சொல். மீண்டும் முயற்சிக்கவும்.',
+                auth_btn: 'திறக்கவும்',
+                settings_title: 'அமைப்புகள் மற்றும் தரவு மேலாண்மை',
+                settings_subtitle: 'தரவு ஏற்றுமதி, இறக்குமதி மற்றும் Google Sheet இணைப்பை நிர்வகிக்கவும்.',
+                btn_back_form: 'படிவத்திற்கு',
+                btn_records: 'தரவு பட்டியல்',
+                lang_label: 'மொழி:',
+                data_actions_title: 'தரவு ஏற்றுமதி & இறக்குமதி',
+                btn_save_excel: 'Excel பதிவிறக்கு (.csv)',
+                btn_save_html: 'சேமிக்க (.html)',
+                btn_import_html: 'கோப்பைத் திற',
+                sync_title: 'Google Sheets Web App URL',
+                btn_save_url: 'சேமி',
+                sync_hint: 'உங்கள் Google Apps Script Web App URL ஐ இங்கே உள்ளிட்டு சேமிக்கவும்.',
+                records_title: 'சேர்க்கப்பட்ட தரவு பட்டியல்',
+                btn_clear_all: 'அனைத்தையும் நீக்கு',
+                col_name: 'பெயர்', col_school: 'பள்ளி', col_gender: 'பாலினம்', col_age: 'வயது', col_year: 'ஆண்டு', col_action: 'செயல்',
+                modal_title: 'தரவை நீக்குதல்',
+                modal_body: 'இந்தத் தகவலை நீக்க விரும்புகிறீர்களா?',
+                btn_cancel: 'ரத்துசெய்',
+                btn_remove: 'நீக்கு',
+                counter: 'தரவு {n}',
+                toast_url_saved: 'Google Sheet URL சேமிக்கப்பட்டது!',
+                toast_url_cleared: 'Google Sheet URL நீக்கப்பட்டது.',
+                toast_url_invalid: 'சரியான https:// URL ஐ உள்ளிடவும்.',
+                toast_url_not_script: 'இது Drive/Sheet இணைப்பு. தானியக்க சேமிப்புக்கு Apps Script Web App (/exec) URL ஐப் பயன்படுத்தவும்.',
+                cfg_section_title: 'தலைப்பு & படிவ அமைப்புகள்',
+                cfg_hdr_title: 'தலைப்பு (Header Title)',
+                cfg_card_title: 'படிவத் தலைப்பு (Form Title)',
+                cfg_hdr_subtitle: 'துணைத் தலைப்பு (Subtitle)',
+                cfg_hdr_tagline: 'விளக்க வரி (Tagline)',
+                cfg_school_label: 'பள்ளி தேர்வுப் பெயர் (Select School Label)',
+                cfg_logo_label: 'இலச்சினையைப் பதிவேற்றவும் (Upload Logo)',
+                btn_upload_logo: 'இலச்சினை தேர்வு',
+                btn_remove_logo: 'நீக்கு',
+                cfg_schools: 'பள்ளிகள் பட்டியல் (வரிக்கு ஒன்று)',
+                btn_save_cfg: 'மாற்றங்களைச் சேமி',
+                btn_reset_cfg: 'இயல்புநிலைக்கு மீட்டமை',
+                toast_cfg_saved: 'படிவ அமைப்புகள் சேமிக்கப்பட்டன!',
+                toast_cfg_reset: 'இயல்புநிலை அமைப்புகள் மீட்டமைக்கப்பட்டன.',
+                toast_removed: 'நீக்கப்பட்டது.',
+                confirm_clear_all: 'அனைத்தையும் நீக்கவா?',
+                toast_cleared_all: 'அனைத்தும் நீக்கப்பட்டன.',
+                toast_no_export: 'தரவு எதுவும் இல்லை.',
+                toast_exported: '{n} தரவு HTML கோப்பாக பதிவிறக்கம்!',
+                toast_excel: '{n} தரவு Excel (.csv) கோப்பாக பதிவிறக்கம்!',
+                toast_imported: '{n} தரவு சேர்க்கப்பட்டது.',
+                toast_import_err: 'சரியான HTML கோப்பைத் தேர்ந்தெடுக்கவும்.',
+                rec_gender_male: 'ஆண்', rec_gender_female: 'பெண்', rec_gender_dash: '—', rec_delete_title: 'நீக்கு'
+            }
+        };
+
+        function t(key, n) {
+            const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.si;
+            let s = dict[key] || TRANSLATIONS.si[key] || key;
+            if (n !== undefined) s = s.replace(/\{n\}/g, String(n));
+            return s;
+        }
+
+        function setLanguage(lang) {
+            if (!TRANSLATIONS[lang]) lang = 'si';
+            currentLang = lang;
+            try { localStorage.setItem(LANG_KEY, lang); } catch (e) { }
+            document.documentElement.lang = lang;
+            const dict = TRANSLATIONS[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key] !== undefined) el.textContent = dict[key];
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+            updateRecordCounter();
+            safeCreateIcons();
+        }
+
+        function unlockSettings() {
+            document.getElementById('auth-gate').classList.add('hidden');
+            document.getElementById('settings-main').classList.remove('hidden');
+            try { sessionStorage.setItem(AUTH_SESSION_KEY, '1'); } catch (e) { }
+            safeCreateIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            safeCreateIcons();
+            loadPendingRecords();
+            loadScriptUrl();
+            loadFormConfig();
+            updateRecordCounter();
+
+            try {
+                if (sessionStorage.getItem(AUTH_SESSION_KEY) === '1') unlockSettings();
+            } catch (e) { }
+
+            document.getElementById('auth-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('auth-password');
+                const err = document.getElementById('auth-error');
+                if (input.value.trim().toLowerCase() === SETTINGS_PASSWORD) {
+                    err.classList.add('hidden');
+                    input.value = '';
+                    unlockSettings();
+                } else {
+                    err.classList.remove('hidden');
+                    input.focus();
+                }
+            });
+
+            document.getElementById('auth-password').addEventListener('input', () => {
+                document.getElementById('auth-error').classList.add('hidden');
+            });
+
+            let savedLang = 'si';
+            try { savedLang = localStorage.getItem(LANG_KEY) || 'si'; } catch (e) { }
+            setLanguage(savedLang);
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+            });
+        });
+
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwbUyP1f3nT8U3uP62veOSYAfnuSfDY0c1l-pc-ywutrvxCvSjllBauW3-7_V9PAUg/exec';
+
+        function loadScriptUrl() {
+            try {
+                const saved = localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL;
+                document.getElementById('script-url-input').value = saved;
+            } catch (e) { }
+        }
+
+        let currentLogoDataUrl = '';
+
+        function updateLogoPreview(dataUrl) {
+            currentLogoDataUrl = dataUrl || '';
+            const img = document.getElementById('cfg-logo-preview');
+            const ph = document.getElementById('cfg-logo-placeholder');
+            const rmBtn = document.getElementById('btn-remove-logo');
+            if (currentLogoDataUrl) {
+                img.src = currentLogoDataUrl;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                rmBtn.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                rmBtn.classList.add('hidden');
+            }
+        }
+
+        function removeLogo() {
+            updateLogoPreview('');
+            document.getElementById('cfg-logo-input').value = '';
+        }
+
+        document.getElementById('cfg-logo-input').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 256;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        const scale = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    updateLogoPreview(canvas.toDataURL('image/png'));
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function loadFormConfig() {
+            try {
+                const raw = localStorage.getItem(FORM_CONFIG_KEY);
+                if (!raw) return;
+                const cfg = JSON.parse(raw);
+                if (cfg.hdrTitle) document.getElementById('cfg-hdr-title').value = cfg.hdrTitle;
+                if (cfg.cardTitle) document.getElementById('cfg-card-title').value = cfg.cardTitle;
+                if (cfg.hdrSubtitle) document.getElementById('cfg-hdr-subtitle').value = cfg.hdrSubtitle;
+                if (cfg.hdrTagline) document.getElementById('cfg-hdr-tagline').value = cfg.hdrTagline;
+                if (cfg.schoolLabel) document.getElementById('cfg-school-label').value = cfg.schoolLabel;
+                if (cfg.logoDataUrl) updateLogoPreview(cfg.logoDataUrl);
+                if (Array.isArray(cfg.schools)) document.getElementById('cfg-schools').value = cfg.schools.join('\n');
+            } catch (e) { }
+        }
+
+        function saveFormConfig() {
+            const schoolsRaw = document.getElementById('cfg-schools').value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+            const cfg = {
+                hdrTitle: document.getElementById('cfg-hdr-title').value.trim(),
+                cardTitle: document.getElementById('cfg-card-title').value.trim(),
+                hdrSubtitle: document.getElementById('cfg-hdr-subtitle').value.trim(),
+                hdrTagline: document.getElementById('cfg-hdr-tagline').value.trim(),
+                schoolLabel: document.getElementById('cfg-school-label').value.trim(),
+                logoDataUrl: currentLogoDataUrl,
+                schools: schoolsRaw
+            };
+            try { localStorage.setItem(FORM_CONFIG_KEY, JSON.stringify(cfg)); } catch (e) { }
+            showToast(t('toast_cfg_saved'), 'success');
+        }
+
+        function resetFormConfig() {
+            try { localStorage.removeItem(FORM_CONFIG_KEY); } catch (e) { }
+            ['cfg-hdr-title', 'cfg-card-title', 'cfg-hdr-subtitle', 'cfg-hdr-tagline', 'cfg-school-label', 'cfg-schools'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            removeLogo();
+            showToast(t('toast_cfg_reset'), 'info');
+        }
+
+        function saveScriptUrl() {
+                    const val = document.getElementById('script-url-input').value.trim();
+                    if (!val) {
+                        try { localStorage.removeItem(SCRIPT_URL_KEY); } catch (e) { }
+                        showToast(t('toast_url_cleared'), 'info');
+                        return;
+                    }
+                    if (!val.startsWith('https://')) {
+                        showToast(t('toast_url_invalid'), 'error');
+                        return;
+                    }
+                    if (!val.includes('script.google.com/macros/')) {
+                        showToast(t('toast_url_not_script'), 'error');
+                        return;
+                    }
+                    try { localStorage.setItem(SCRIPT_URL_KEY, val); } catch (e) { }
+                    showToast(t('toast_url_saved'), 'success');
+                }
+
+        function loadPendingRecords() {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_KEY);
+                        pendingRecords = raw ? JSON.parse(raw) : [];
+                    } catch (e) { pendingRecords = []; }
+                }
+
+        function savePendingRecords() {
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingRecords));
+                        updateRecordCounter();
+                    } catch (e) { }
+                }
+
+        function updateRecordCounter() {
+                    document.getElementById('record-counter').textContent = t('counter', pendingRecords.length);
+                }
+
+        function exportToExcelCSV() {
+                    if (pendingRecords.length === 0) {
+                        showToast(t('toast_no_export'), 'error');
+                        return;
+                    }
+                    const headers = ['ID', 'Timestamp', 'School', 'Full Name', 'Short Name', 'Date of Birth', 'Age', 'Gender', 'Pass-out Year', 'WhatsApp'];
+                    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                    const rows = pendingRecords.map(r => [
+                        r.id, r.createdAt, r.school, r.fullName, r.shortName, r.dob, r.age, r.gender, r.passOutYear, r.whatsapp
+                    ].map(esc).join(','));
+
+                    const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const dateStr = new Date().toISOString().slice(0, 10);
+                    a.href = url;
+                    a.download = `Minipura_Alumni_Data_${dateStr}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast(t('toast_excel', pendingRecords.length), 'success');
+                }
+
+        function exportToHTML() {
+                    if (pendingRecords.length === 0) {
+                        showToast(t('toast_no_export'), 'error');
+                        return;
+                    }
+                    const payload = { format: EXPORT_FORMAT, source: EXPORT_SOURCE, exportedAt: new Date().toISOString(), recordCount: pendingRecords.length, records: pendingRecords };
+                    const jsonText = JSON.stringify(payload, null, 2).replace(/</g, '\\u003c');
+                    const dateStr = new Date().toISOString().slice(0, 10);
+                    const dataScriptTag = '<scr' + 'ipt type="application/json" id="alumni-data">' + jsonText + '</scr' + 'ipt>';
+                    const htmlDoc = `<!DOCTYPE html><html lang="si"><head><meta charset="UTF-8"><title>Alumni Data</title>
+<style>body{font-family:'Noto Sans Sinhala',sans-serif;padding:2rem;background:#f8fafc;}table{width:100%;border-collapse:collapse;background:#fff;}th,td{padding:.5rem;border:1px solid #e2e8f0;text-align:left;font-size:.85rem;}th{background:#1e3a8a;color:#fff;}</style>
+</head><body><h2>ආදි ශිෂ්‍ය දත්ත ගොනුව (${pendingRecords.length} Records)</h2>
+<table><thead><tr><th>නම</th><th>පාසල</th><th>වයස</th><th>ලිංගය</th><th>වර්ෂය</th><th>WhatsApp</th></tr></thead><tbody>
+${pendingRecords.map(r => `<tr><td>${escapeHTML(r.fullName)}</td><td>${escapeHTML(r.school)}</td><td>${r.age}</td><td>${r.gender}</td><td>${r.passOutYear}</td><td>${escapeHTML(r.whatsapp)}</td></tr>`).join('')}
+</tbody></table>${dataScriptTag}</body></html>`;
+                    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `Minipura_Alumni_Entry_${dateStr}.html`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast(t('toast_exported', pendingRecords.length), 'success');
+                }
+
+        function loadFromHTML() { document.getElementById('html-import-input').click(); }
+
+        document.getElementById('html-import-input').addEventListener('change', function (e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        try {
+                            const text = String(ev.target.result);
+                            const marker = 'id="alumni-data">';
+                            const idx = text.indexOf(marker);
+                            let parsed;
+                            if (idx !== -1) {
+                                const rest = text.slice(idx + marker.length);
+                                const endIdx = rest.indexOf('</scr' + 'ipt>');
+                                parsed = JSON.parse(rest.slice(0, endIdx).replace(/\\u003c/g, '<'));
+                            } else { parsed = JSON.parse(text); }
+                            const incoming = Array.isArray(parsed) ? parsed : (parsed.records || []);
+                            const existingIds = new Set(pendingRecords.map(r => r.id));
+                            let added = 0;
+                            incoming.forEach(r => {
+                                if (!r || typeof r !== 'object') return;
+                                const rec = { id: r.id || ('entry-' + Date.now() + '-' + added), fullName: r.fullName || '', shortName: r.shortName || '', school: r.school || '', dob: r.dob || '-', age: Number(r.age) || 0, gender: r.gender || '', passOutYear: Number(r.passOutYear) || 0, whatsapp: r.whatsapp || '', createdAt: r.createdAt || new Date().toISOString() };
+                                if (!existingIds.has(rec.id)) { pendingRecords.push(rec); existingIds.add(rec.id); added++; }
+                            });
+                            savePendingRecords(); renderRecords();
+                            showToast(t('toast_imported', added), 'success');
+                        } catch (err) { showToast(t('toast_import_err'), 'error'); }
+                        e.target.value = '';
+                    };
+                    reader.readAsText(file, 'utf-8');
+                });
+
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                let colors = 'bg-slate-900 text-white border-slate-700', icon = 'check-circle';
+                if (type === 'success') { colors = 'bg-emerald-900 text-white border-emerald-700'; icon = 'check-circle-2'; }
+                else if (type === 'error') { colors = 'bg-red-900 text-white border-red-700'; icon = 'alert-circle'; }
+                else if (type === 'info') { colors = 'bg-slate-800 text-white border-slate-600'; icon = 'info'; }
+                toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+                toast.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i><span></span>`;
+                toast.querySelector('span').textContent = message;
+                container.appendChild(toast);
+                safeCreateIcons();
+                requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+                setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3500);
+            }
+
+            function escapeHTML(str) {
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+    </script>
+</body>
+
+</html>

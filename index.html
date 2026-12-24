@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="si">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ආදි ශිෂ්‍ය ලියාපදිංචි පෝරමය | Alumni Form</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Sinhala, Noto Sans Tamil & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .save-indicator-pulse {
+            animation: pulse-ring 1.2s ease-out;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+            }
+
+            100% {
+                box-shadow: 0 0 0 12px rgba(16, 185, 129, 0);
+            }
+        }
+
+        .lang-btn {
+            transition: all .15s ease;
+        }
+
+        .lang-btn.active {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            border-color: #1e3a8a;
+        }
+
+        .entry-card {
+            max-width: 760px;
+        }
+
+        .entry-form {
+            padding: 1.1rem;
+        }
+
+        .entry-form>.field-block {
+            margin-bottom: 0.85rem;
+        }
+
+        .entry-form label.field-label {
+            font-size: 0.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .entry-form .form-input {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .compact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 640px) {
+            .compact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .entry-form .form-input {
+                font-size: 16px;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 8mm;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            header,
+            #toast-container,
+            .no-print {
+                display: none !important;
+            }
+
+            main {
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .entry-card {
+                max-width: 100% !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+
+            .entry-form {
+                padding: 6mm !important;
+            }
+
+            .compact-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 4mm;
+            }
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-red-950 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+                <div id="hdr-logo-box"
+                    class="bg-amber-500/20 border border-amber-400/40 w-12 h-12 p-2.5 rounded-xl shrink-0 flex items-center justify-center overflow-hidden">
+                    <i id="hdr-logo-icon" data-lucide="file-edit" class="w-7 h-7 text-amber-400"></i>
+                    <img id="hdr-logo-img" src="" alt="Logo" class="w-full h-full object-cover hidden">
+                </div>
+                <div>
+                    <h1 id="hdr-title" class="text-lg sm:text-xl font-bold tracking-tight text-white" data-i18n="hdr_title">
+                        ආදි ශිෂ්‍ය තොරතුරු පෝරමය
+                    </h1>
+                    <p id="hdr-subtitle" class="text-xs sm:text-sm text-slate-300" data-i18n="hdr_subtitle">
+                        සීවලී &bull; ශාන්ත ඇලෝසියස් &bull; ප්‍රෙගසන් &bull; කර්නාරාමය &bull; සුමනා බාලිකා
+                    </p>
+                    <p id="hdr-tagline" class="text-[11px] sm:text-xs font-medium text-amber-300 mt-1 leading-snug" data-i18n="hdr_tagline">
+                        මිනිපුර සටනට සහභාගී වූවන් සඳහා තොරතුරු පත්‍රය
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                    <!-- Save Status -->
+                    <div id="save-status"
+                        class="flex items-center gap-2 bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700 text-xs sm:text-sm">
+                        <i data-lucide="cloud" class="w-4 h-4 text-slate-400" id="save-icon"></i>
+                        <span id="save-text" class="text-slate-300" data-i18n="save_must">සුරැකිය යුතුය</span>
+                    </div>
+                    <!-- Records Page Icon -->
+                    <a href="records.html" title="Records Added" aria-label="Records Added"
+                        class="flex items-center justify-center bg-slate-800/80 hover:bg-slate-700 p-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white transition">
+                        <i data-lucide="list-checks" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </a>
+                    <!-- Settings Icon -->
+                    <a href="settings.html" title="Settings" aria-label="Settings"
+                        class="flex items-center justify-center bg-slate-800/80 hover:bg-slate-700 p-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white transition">
+                        <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </a>
+                </div>
+            </div>
+    </header>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"
+        class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Form Card -->
+    <main class="flex-grow w-full mx-auto px-3 py-4 sm:px-4 sm:py-6" style="max-width: 760px;">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden entry-card">
+            <!-- Card Banner -->
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <div class="min-w-0">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-800"></i>
+                            <span id="card-title-text" data-i18n="card_title">ආදි ශිෂ්‍ය ලියාපදිංචි පෝරමය (Alumni
+                                Form)</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5" data-i18n="card_hint">
+                            කරුණාකර පහත තොරතුරු නිවැරදිව සම්පූර්ණ කරන්න. (<span class="text-red-500">*</span> අනිවාර්ය
+                            වේ)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Language switcher -->
+                <div class="flex items-center gap-2 mt-3 no-print" role="group" aria-label="Language">
+                    <span class="text-[11px] text-slate-500 mr-1" data-i18n="lang_label">භාෂාව:</span>
+                    <button type="button"
+                        class="lang-btn active text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                        data-lang="si">සිංහල</button>
+                    <button type="button"
+                        class="lang-btn text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                        data-lang="en">English</button>
+                    <button type="button"
+                        class="lang-btn text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                        data-lang="ta">தமிழ்</button>
+                </div>
+            </div>
+
+            <form id="alumni-form" class="entry-form space-y-0" novalidate>
+
+                <!-- 1. School Dropdown Selection -->
+                <div class="field-block">
+                    <label for="school" class="block field-label font-semibold text-slate-800">
+                        <span data-i18n="f_school">1. පාසල තෝරන්න (Select School)</span> <span
+                            class="text-red-500">*</span>
+                        <span id="school-label-text" data-i18n="f_school">1. පාසල තෝරන්න (Select School)</span> <span
+                            class="text-red-500">*</span>
+                    </label>
+                    <select id="school" name="school" required
+                        class="form-input w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        <option value="" disabled selected data-i18n="ph_school">-- පාසල තෝරන්න --</option>
+                        <option value="Sivali Central College" data-i18n="opt_sivali">සීවලී මධ්‍ය මහා විද්‍යාලය (Sivali
+                            Central College)</option>
+                        <option value="St. Aloysius' College" data-i18n="opt_aloysius">ශාන්ත ඇලෝසියස් විද්‍යාලය (St.
+                            Aloysius' College)</option>
+                        <option value="Fergusson High School" data-i18n="opt_fergusson">ප්‍රෙගසන් හයි ස්කූල් (Fergusson
+                            High School)</option>
+                        <option value="Jesus Pilindage Karnaramaya" data-i18n="opt_karnaramaya">ජේසු පිලින්දගේ කර්නාරාමය
+                            (Jesus Pilindage Karnaramaya)</option>
+                        <option value="Sumana Balika Vidyalaya" data-i18n="opt_sumana">සුමනා බාලිකා විද්‍යාලය (Sumana
+                            Balika Vidyalaya)</option>
+                    </select>
+                    <p id="err-school" class="text-xs text-red-600 mt-1 hidden" data-i18n="err_school">කරුණාකර ඔබගේ පාසල
+                        තෝරන්න.</p>
+                </div>
+
+                <!-- 2 & 3. Full Name & Short Name -->
+                <div class="compact-grid field-block">
+                    <div>
+                        <label for="fullName" class="block field-label font-semibold text-slate-800">
+                            <span data-i18n="f_fullname">2. සම්පූර්ණ නම (Full Name)</span> <span
+                                class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="fullName" name="fullName" data-i18n-ph="ph_fullname"
+                            placeholder="උදා: කසුන් චාමර පෙරේරා"
+                            class="form-input w-full rounded-lg border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition">
+                        <p id="err-fullName" class="text-xs text-red-600 mt-1 hidden" data-i18n="err_fullname">සම්පූර්ණ
+                            නම ඇතුළත් කිරීම අනිවාර්ය වේ.</p>
+                    </div>
+
+                    <div>
+                        <label for="shortName" class="block field-label font-semibold text-slate-800">
+                            <span data-i18n="f_shortname">3. කෙටි නම / භාවිතා කරන නම (Short Name)</span>
+                        </label>
+                        <input type="text" id="shortName" name="shortName" data-i18n-ph="ph_shortname"
+                            placeholder="උදා: කසුන් / K.C. Perera"
+                            class="form-input w-full rounded-lg border border-slate-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition">
+                        <p class="text-[11px] text-slate-400 mt-1" data-i18n="hint_shortname">මිතුරන් අතර හඳුන්වන නම
+                            (අත්‍යවශ්‍ය නොවේ)</p>
+                    </div>
+                </div>
+
+                <!-- 4. Date of Birth & Auto-Calculated Age -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 field-block">
+                    <div class="compact-grid">
+                        <div>
+                            <label for="dob" class="block field-label font-semibold text-slate-800">
+                                <span data-i18n="f_dob">4. උපන් දිනය (Date of Birth)</span>
+                            </label>
+                            <input type="date" id="dob" name="dob" max="2015-12-31" min="1930-01-01"
+                                onchange="calculateAgeFromDOB()"
+                                class="form-input w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                            <p class="text-[11px] text-slate-500 mt-1" data-i18n="hint_dob">උපන් දිනය තේරූ විට වයස
+                                ස්වයංක්‍රීයව ගණනය වේ.</p>
+                        </div>
+
+                        <div>
+                            <label for="age" class="block field-label font-semibold text-slate-800">
+                                <span data-i18n="f_age">වයස (Age - අවුරුදු)</span> <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative flex items-center">
+                                <input type="number" id="age" name="age" min="15" max="105" data-i18n-ph="ph_age"
+                                    placeholder="වයස"
+                                    class="form-input w-full rounded-lg border border-slate-300 bg-white px-3 pr-12 text-sm font-semibold text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                                <span class="absolute right-3 text-xs font-medium text-slate-400 pointer-events-none"
+                                    data-i18n="unit_years">අවුරුදු</span>
+                            </div>
+                            <p id="err-age" class="text-xs text-red-600 mt-1 hidden" data-i18n="err_age">වයස හෝ උපන්
+                                දිනය ඇතුළත් කරන්න.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Gender Selection -->
+                <div class="field-block">
+                    <label class="block field-label font-semibold text-slate-800">
+                        <span data-i18n="f_gender">5. ස්ත්‍රී/පුරුෂ ලිංගය (Gender)</span> <span
+                            class="text-red-500">*</span>
+                    </label>
+                    <div class="compact-grid">
+                        <label id="label-male"
+                            class="cursor-pointer relative flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 hover:border-blue-400 transition-all text-center">
+                            <input type="radio" name="gender" value="Male" class="accent-blue-700 w-4 h-4" required
+                                onchange="highlightGenderCard()">
+                            <span class="font-semibold text-slate-800 text-sm" data-i18n="gender_male">පුරුෂ
+                                (Male)</span>
+                        </label>
+
+                        <label id="label-female"
+                            class="cursor-pointer relative flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-slate-200 hover:border-pink-400 transition-all text-center">
+                            <input type="radio" name="gender" value="Female" class="accent-pink-600 w-4 h-4" required
+                                onchange="highlightGenderCard()">
+                            <span class="font-semibold text-slate-800 text-sm" data-i18n="gender_female">ස්ත්‍රී
+                                (Female)</span>
+                        </label>
+                    </div>
+                    <p id="err-gender" class="text-xs text-red-600 mt-1 hidden" data-i18n="err_gender">කරුණාකර ඔබගේ
+                        ස්ත්‍රී/පුරුෂ ලිංගය තෝරන්න.</p>
+                </div>
+
+                <!-- 6 & 7. Pass-out Year & WhatsApp Number -->
+                <div class="compact-grid field-block">
+                    <div>
+                        <label for="passOutYear" class="block field-label font-semibold text-slate-800">
+                            <span data-i18n="f_year">6. පාසලෙන් ඉවත් වූ වර්ෂය (Pass-out Year)</span> <span
+                                class="text-red-500">*</span>
+                        </label>
+                        <select id="passOutYear" name="passOutYear"
+                            class="form-input w-full rounded-lg border border-slate-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                            <option value="" data-i18n="ph_year">වර්ෂය තෝරන්න...</option>
+                        </select>
+                        <p id="err-year" class="text-xs text-red-600 mt-1 hidden" data-i18n="err_year">පාසලෙන් ඉවත් වූ
+                            වර්ෂය තෝරන්න.</p>
+                    </div>
+
+                    <div>
+                        <label for="whatsapp" class="block field-label font-semibold text-slate-800">
+                            <span data-i18n="f_whatsapp">7. WhatsApp අංකය (WhatsApp No.)</span> <span
+                                class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-emerald-600">
+                                <i data-lucide="phone" class="w-4 h-4"></i>
+                            </span>
+                            <input type="tel" id="whatsapp" name="whatsapp" placeholder="07X XXXXXXX"
+                                class="form-input w-full rounded-lg border border-slate-300 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                        </div>
+                        <p id="err-whatsapp" class="text-xs text-red-600 mt-1 hidden" data-i18n="err_whatsapp">නිවැරදි
+                            දුරකථන අංකයක් ඇතුළත් කරන්න (උදා: 0771234567).</p>
+                    </div>
+                </div>
+
+                <!-- Primary Action Buttons -->
+                <div class="pt-2 flex flex-col sm:flex-row gap-2.5 no-print">
+                    <button type="submit" id="submit-btn"
+                        class="w-full sm:flex-1 bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2.5 px-4 rounded-xl transition-all text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span data-i18n="btn_submit">ලැයිස්තුවට එක් කරන්න (Add &amp; Sync)</span>
+                    </button>
+                    <button type="button" onclick="resetForm()"
+                        class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-5 rounded-xl transition-all text-sm cursor-pointer"
+                        data-i18n="btn_clear">
+                        හිස් කරන්න
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Application JavaScript -->
+    <script>
+        // ============================================================
+        // Google Sheets Backend URL (Paste your Web App URL here!)
+        // ============================================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwbUyP1f3nT8U3uP62veOSYAfnuSfDY0c1l-pc-ywutrvxCvSjllBauW3-7_V9PAUg/exec';
+
+        const STORAGE_KEY = 'sivali_aloysius_entry_form_v2';
+        const FIELD_AUTOSAVE_KEY = 'sivali_aloysius_entry_form_fields_v2';
+        const LANG_KEY = 'sivali_aloysius_entry_form_lang_v2';
+        const SCRIPT_URL_KEY = 'sivali_aloysius_script_url_v2';
+        const FORM_CONFIG_KEY = 'sivali_aloysius_form_config_v2';
+
+        function getScriptUrl() {
+            try { return localStorage.getItem(SCRIPT_URL_KEY) || GOOGLE_SCRIPT_URL; }
+            catch (e) { return GOOGLE_SCRIPT_URL; }
+        }
+
+        let pendingRecords = [];
+        let currentLang = 'si';
+
+        function safeCreateIcons() {
+            try { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); }
+            catch (e) { }
+        }
+
+        const TRANSLATIONS = {
+            si: {
+                hdr_title: 'ආදි ශිෂ්‍ය තොරතුරු පෝරමය',
+                hdr_subtitle: 'සීවලී &bull; ශාන්ත ඇලෝසියස් &bull; ප්‍රෙගසන් &bull; කර්නාරාමය &bull; සුමනා බාලිකා',
+                hdr_tagline: 'මිනිපුර සටනට සහභාගී වූවන් සඳහා තොරතුරු පත්‍රය',
+                save_must: 'සුරැකිය යුතුය',
+                save_draft: 'කෙටුම් සුරැකිණි',
+                save_done: 'සුරැකිණි',
+                save_saved: 'සුරැකි ඇත',
+                lang_label: 'භාෂාව:',
+                card_title: 'ආදි ශිෂ්‍ය ලියාපදිංචි පෝරමය (Alumni Form)',
+                card_hint: 'කරුණාකර පහත තොරතුරු නිවැරදිව සම්පූර්ණ කරන්න. (<span class="text-red-500">*</span> අනිවාර්ය වේ)',
+                f_school: '1. පාසල තෝරන්න (Select School)',
+                ph_school: '-- පාසල තෝරන්න --',
+                opt_sivali: 'සීවලී මධ්‍ය මහා විද්‍යාලය (Sivali Central College)',
+                opt_aloysius: 'ශාන්ත ඇලෝසියස් විද්‍යාලය (St. Aloysius\' College)',
+                opt_fergusson: 'ප්‍රෙගසන් හයි ස්කූල් (Fergusson High School)',
+                opt_karnaramaya: 'ජේසු පිලින්දගේ කර්නාරාමය (Jesus Pilindage Karnaramaya)',
+                opt_sumana: 'සුමනා බාලිකා විද්‍යාලය (Sumana Balika Vidyalaya)',
+                err_school: 'කරුණාකර ඔබගේ පාසල තෝරන්න.',
+                f_fullname: '2. සම්පූර්ණ නම (Full Name)',
+                ph_fullname: 'උදා: කසුන් චාමර පෙරේරා',
+                err_fullname: 'සම්පූර්ණ නම ඇතුළත් කිරීම අනිවාර්ය වේ.',
+                f_shortname: '3. කෙටි නම / භාවිතා කරන නම (Short Name)',
+                ph_shortname: 'උදා: කසුන් / K.C. Perera',
+                hint_shortname: 'මිතුරන් අතර හඳුන්වන නම (අත්‍යවශ්‍ය නොවේ)',
+                f_dob: '4. උපන් දිනය (Date of Birth)',
+                hint_dob: 'උපන් දිනය තේරූ විට වයස ස්වයංක්‍රීයව ගණනය වේ.',
+                f_age: 'වයස (Age - අවුරුදු)',
+                ph_age: 'වයස',
+                unit_years: 'අවුරුදු',
+                err_age: 'වයස හෝ උපන් දිනය ඇතුළත් කරන්න.',
+                f_gender: '5. ස්ත්‍රී/පුරුෂ ලිංගය (Gender)',
+                gender_male: 'පුරුෂ (Male)',
+                gender_female: 'ස්ත්‍රී (Female)',
+                err_gender: 'කරුණාකර ඔබගේ ස්ත්‍රී/පුරුෂ ලිංගය තෝරන්න.',
+                f_year: '6. පාසලෙන් ඉවත් වූ වර්ෂය (Pass-out Year)',
+                ph_year: 'වර්ෂය තෝරන්න...',
+                err_year: 'පාසලෙන් ඉවත් වූ වර්ෂය තෝරන්න.',
+                f_whatsapp: '7. WhatsApp අංකය (WhatsApp No.)',
+                err_whatsapp: 'නිවැරදි දුරකථන අංකයක් ඇතුළත් කරන්න (උදා: 0771234567).',
+                btn_submit: 'ලැයිස්තුවට එක් කරන්න (Add & Sync)',
+                btn_clear: 'හිස් කරන්න',
+                counter: 'දත්ත {n}',
+                toast_fill: 'කරුණාකර රතු පැහැයෙන් දක්වා ඇති අනිවාර්ය කොටස් සම්පූර්ණ කරන්න.',
+                toast_added: 'තොරතුරු ලැයිස්තුවට එක් විය!',
+                toast_synced: 'Google Sheet වෙත සාර්ථකව යවන ලදී!',
+                toast_sync_err: 'ලැයිස්තුවට එක් විය (Google Sheet යැවීමට අන්තර්ජාලය/URL පරීක්ෂා කරන්න).'
+            },
+            en: {
+                hdr_title: 'Alumni Information Form',
+                hdr_subtitle: 'Sivali Central College &bull; St. Aloysius\' College',
+                hdr_tagline: 'Information sheet for those who participated in the Minipura battle',
+                save_must: 'Must be saved',
+                save_draft: 'Draft saved',
+                save_done: 'Saved',
+                save_saved: 'Saved',
+                lang_label: 'Language:',
+                card_title: 'Alumni Registration Form',
+                card_hint: 'Please fill in the information below correctly. (<span class="text-red-500">*</span> mandatory)',
+                f_school: '1. Select School',
+                ph_school: '-- Select School --',
+                opt_sivali: 'Sivali Central College',
+                opt_aloysius: 'St. Aloysius\' College',
+                opt_fergusson: 'Fergusson High School',
+                opt_karnaramaya: 'Jesus Pilindage Karnaramaya',
+                opt_sumana: 'Sumana Balika Vidyalaya',
+                err_school: 'Please select your school.',
+                f_fullname: '2. Full Name',
+                ph_fullname: 'e.g. Kasun Chamera Perera',
+                err_fullname: 'Full name is required.',
+                f_shortname: '3. Short Name / Used Name',
+                ph_shortname: 'e.g. Kasun / K.C. Perera',
+                hint_shortname: 'Name known among friends (optional)',
+                f_dob: '4. Date of Birth',
+                hint_dob: 'Age is calculated automatically.',
+                f_age: 'Age (years)',
+                ph_age: 'Age',
+                unit_years: 'years',
+                err_age: 'Enter the age or date of birth.',
+                f_gender: '5. Gender',
+                gender_male: 'Male',
+                gender_female: 'Female',
+                err_gender: 'Please select your gender.',
+                f_year: '6. Pass-out Year',
+                ph_year: 'Select year...',
+                err_year: 'Select the pass-out year.',
+                f_whatsapp: '7. WhatsApp Number',
+                err_whatsapp: 'Enter a valid phone number (e.g. 0771234567).',
+                btn_submit: 'Add & Sync to Sheet',
+                btn_clear: 'Clear',
+                counter: 'Records {n}',
+                toast_fill: 'Please complete the mandatory fields shown in red.',
+                toast_added: 'Added to the list!',
+                toast_synced: 'Successfully synced to Google Sheet!',
+                toast_sync_err: 'Saved locally (check internet/Apps Script URL for cloud sync).'
+            },
+            ta: {
+                hdr_title: 'பழைய மாணவர் தகவல் படிவம்',
+                hdr_subtitle: 'சீவலி &bull; புனித அலோசியஸ் &bull; பெர்குசன் &bull; கர்ணாராமய &bull; சுமனா பாலிகா',
+                hdr_tagline: 'மினிபுர போரில் பங்கேற்றோருக்கான தகவல் தாள்',
+                save_must: 'சேமிக்க வேண்டும்',
+                save_draft: 'வரைவு சேமிக்கப்பட்டது',
+                save_done: 'சேமிக்கப்பட்டது',
+                save_saved: 'சேமிக்கப்பட்டது',
+                lang_label: 'மொழி:',
+                card_title: 'பழைய மாணவர் பதிவு படிவம்',
+                card_hint: 'கீழே உள்ள தகவல்களைச் சரியாக நிரப்புங்கள். (<span class="text-red-500">*</span> கட்டாயம்)',
+                f_school: '1. பள்ளியைத் தேர்ந்தெடுக்கவும்',
+                ph_school: '-- பள்ளியைத் தேர்ந்தெடுக்கவும் --',
+                opt_sivali: 'சீவலி மத்திய மகா வித்தியாலயம் (Sivali Central College)',
+                opt_aloysius: 'புனித அலோசியஸ் கல்லூரி (St. Aloysius\' College)',
+                opt_fergusson: 'பெர்குசன் உயர்நிலைப்பள்ளி (Fergusson High School)',
+                opt_karnaramaya: 'ஜேசு பிலிந்தகே கர்ணாராமய (Jesus Pilindage Karnaramaya)',
+                opt_sumana: 'சுமனா பாலிகா வித்தியாலயம் (Sumana Balika Vidyalaya)',
+                err_school: 'தயவுசெய்து உங்கள் பள்ளியைத் தேர்ந்தெடுக்கவும்.',
+                f_fullname: '2. முழுப் பெயர்',
+                ph_fullname: 'உதா: கசுன் சாமர பெரேரா',
+                err_fullname: 'முழுப் பெயர் கட்டாயம்.',
+                f_shortname: '3. சுருக்கப் பெயர்',
+                ph_shortname: 'உதா: கசுன்',
+                hint_shortname: 'நண்பர்கள் அழைக்கும் பெயர்',
+                f_dob: '4. பிறந்த தேதி',
+                hint_dob: 'வயது தானாகவே கணக்கிடப்படும்.',
+                f_age: 'வயது',
+                ph_age: 'வயது',
+                unit_years: 'ஆண்டுகள்',
+                err_age: 'வயதை உள்ளிடவும்.',
+                f_gender: '5. பாலினம்',
+                gender_male: 'ஆண்',
+                gender_female: 'பெண்',
+                err_gender: 'பாலினத்தைத் தேர்ந்தெடுக்கவும்.',
+                f_year: '6. வெளியேறிய ஆண்டு',
+                ph_year: 'ஆண்டைத் தேர்ந்தெடுக்கவும்...',
+                err_year: 'ஆண்டைத் தேர்ந்தெடுக்கவும்.',
+                f_whatsapp: '7. WhatsApp இலக்கம்',
+                err_whatsapp: 'சரியான தொலைபேசி இலக்கத்தை உள்ளிடவும்.',
+                btn_submit: 'பட்டியலில் சேர்த்து அனுப்பு',
+                btn_clear: 'அழிக்க',
+                counter: 'தரவு {n}',
+                toast_fill: 'கட்டாய பகுதிகளை நிரப்பவும்.',
+                toast_added: 'பட்டியலில் சேர்க்கப்பட்டது!',
+                toast_synced: 'Google Sheet இல் சேமிக்கப்பட்டது!',
+                toast_sync_err: 'உள்ளூரில் சேமிக்கப்பட்டது.'
+            }
+        };
+
+        const HTML_KEYS = new Set(['hdr_subtitle', 'card_hint']);
+
+        function t(key, n) {
+            const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.si;
+            let s = dict[key] || TRANSLATIONS.si[key] || key;
+            if (n !== undefined) s = s.replace(/\{n\}/g, String(n));
+            return s;
+        }
+
+        function setLanguage(lang) {
+            if (!TRANSLATIONS[lang]) lang = 'si';
+            currentLang = lang;
+            try { localStorage.setItem(LANG_KEY, lang); } catch (e) { }
+            document.documentElement.lang = lang;
+            const dict = TRANSLATIONS[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key] === undefined) return;
+                if (HTML_KEYS.has(key)) el.innerHTML = dict[key];
+                else el.textContent = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                const key = el.getAttribute('data-i18n-ph');
+                if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+            applyCustomConfig();
+            safeCreateIcons();
+        }
+
+        function applyCustomConfig() {
+            let cfg = null;
+            try {
+                const raw = localStorage.getItem(FORM_CONFIG_KEY);
+                if (raw) cfg = JSON.parse(raw);
+            } catch (e) { }
+            if (!cfg || typeof cfg !== 'object') return;
+
+            if (cfg.hdrTitle) document.getElementById('hdr-title').textContent = cfg.hdrTitle;
+            if (cfg.hdrSubtitle) document.getElementById('hdr-subtitle').textContent = cfg.hdrSubtitle;
+            if (cfg.hdrTagline) document.getElementById('hdr-tagline').textContent = cfg.hdrTagline;
+            if (cfg.cardTitle) document.getElementById('card-title-text').textContent = cfg.cardTitle;
+            if (cfg.schoolLabel) document.getElementById('school-label-text').textContent = cfg.schoolLabel;
+
+            const logoBox = document.getElementById('hdr-logo-box');
+            const logoImg = document.getElementById('hdr-logo-img');
+            const logoIcon = document.getElementById('hdr-logo-icon');
+            if (cfg.logoDataUrl) {
+                logoImg.src = cfg.logoDataUrl;
+                logoImg.classList.remove('hidden');
+                logoIcon.classList.add('hidden');
+                logoBox.classList.remove('p-2.5');
+            } else {
+                logoImg.src = '';
+                logoImg.classList.add('hidden');
+                logoIcon.classList.remove('hidden');
+                logoBox.classList.add('p-2.5');
+            }
+
+            if (Array.isArray(cfg.schools) && cfg.schools.length > 0) {
+                const select = document.getElementById('school');
+                const currentVal = select.value;
+                const firstOpt = select.querySelector('option[value=""]');
+                select.innerHTML = '';
+                if (firstOpt) select.appendChild(firstOpt);
+                cfg.schools.forEach(s => {
+                    const name = String(s || '').trim();
+                    if (!name) return;
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    select.appendChild(opt);
+                });
+                if (currentVal) select.value = currentVal;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            safeCreateIcons();
+            populateYearDropdown();
+            loadPendingRecords();
+            restoreDraftFields();
+            bindAutoSave();
+
+            const addForm = document.getElementById('alumni-form');
+            addForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                addRecordToForm();
+            });
+
+            let savedLang = 'si';
+            try { savedLang = localStorage.getItem(LANG_KEY) || 'si'; } catch (e) { }
+            setLanguage(savedLang);
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+            });
+        });
+
+        function populateYearDropdown() {
+            const yearSelect = document.getElementById('passOutYear');
+            for (let y = 2026; y >= 1955; y--) {
+                const option = document.createElement('option');
+                option.value = y;
+                option.textContent = y;
+                yearSelect.appendChild(option);
+            }
+        }
+
+        function loadPendingRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                pendingRecords = raw ? JSON.parse(raw) : [];
+            } catch (e) { pendingRecords = []; }
+        }
+
+        function savePendingRecords() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingRecords));
+                flashSaveIndicator();
+            } catch (e) { }
+        }
+
+        let saveIndicatorTimer = null;
+        function flashSaveIndicator(isDraft = false) {
+            const text = document.getElementById('save-text');
+            const icon = document.getElementById('save-icon');
+            const box = document.getElementById('save-status');
+            if (!text || !icon || !box) return;
+            text.textContent = isDraft ? t('save_draft') : t('save_done');
+            icon.setAttribute('data-lucide', 'cloud-upload');
+            icon.classList.remove('text-slate-400');
+            icon.classList.add('text-emerald-400');
+            box.classList.add('save-indicator-pulse');
+            safeCreateIcons();
+            clearTimeout(saveIndicatorTimer);
+            saveIndicatorTimer = setTimeout(() => {
+                text.textContent = t('save_saved');
+                icon.setAttribute('data-lucide', 'cloud');
+                icon.classList.remove('text-emerald-400');
+                icon.classList.add('text-slate-400');
+                box.classList.remove('save-indicator-pulse');
+                safeCreateIcons();
+            }, 1800);
+        }
+
+        function bindAutoSave() {
+            const errMap = {
+                school: 'err-school',
+                fullName: 'err-fullName',
+                age: 'err-age',
+                passOutYear: 'err-year',
+                whatsapp: 'err-whatsapp'
+            };
+            document.querySelectorAll('#alumni-form input, #alumni-form select').forEach(el => {
+                const evt = (el.type === 'radio' || el.tagName === 'SELECT') ? 'change' : 'input';
+                el.addEventListener(evt, () => {
+                    if (el.id && errMap[el.id]) {
+                        document.getElementById(errMap[el.id]).classList.add('hidden');
+                    }
+                    saveDraftFields();
+                    flashSaveIndicator(true);
+                });
+            });
+        }
+
+        function saveDraftFields() {
+            try {
+                const data = {
+                    school: document.getElementById('school').value,
+                    fullName: document.getElementById('fullName').value,
+                    shortName: document.getElementById('shortName').value,
+                    dob: document.getElementById('dob').value,
+                    age: document.getElementById('age').value,
+                    gender: document.querySelector('input[name="gender"]:checked')?.value || '',
+                    passOutYear: document.getElementById('passOutYear').value,
+                    whatsapp: document.getElementById('whatsapp').value
+                };
+                localStorage.setItem(FIELD_AUTOSAVE_KEY, JSON.stringify(data));
+            } catch (e) { }
+        }
+
+        function restoreDraftFields() {
+            try {
+                const raw = localStorage.getItem(FIELD_AUTOSAVE_KEY);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                if (d.school) document.getElementById('school').value = d.school;
+                if (d.gender) {
+                    const gRadio = document.querySelector(`input[name="gender"][value="${d.gender}"]`);
+                    if (gRadio) { gRadio.checked = true; highlightGenderCard(); }
+                }
+                if (d.fullName !== undefined) document.getElementById('fullName').value = d.fullName;
+                if (d.shortName !== undefined) document.getElementById('shortName').value = d.shortName;
+                if (d.dob !== undefined) document.getElementById('dob').value = d.dob;
+                if (d.age !== undefined) document.getElementById('age').value = d.age;
+                if (d.passOutYear !== undefined) document.getElementById('passOutYear').value = d.passOutYear;
+                if (d.whatsapp !== undefined) document.getElementById('whatsapp').value = d.whatsapp;
+            } catch (e) { }
+        }
+
+        function clearDraftFields() {
+            try { localStorage.removeItem(FIELD_AUTOSAVE_KEY); } catch (e) { }
+        }
+
+        function highlightGenderCard() {
+            const selected = document.querySelector('input[name="gender"]:checked')?.value;
+            const lm = document.getElementById('label-male');
+            const lf = document.getElementById('label-female');
+            lm.classList.remove('border-blue-700', 'bg-blue-50');
+            lf.classList.remove('border-pink-600', 'bg-pink-50');
+            if (selected === 'Male') lm.classList.add('border-blue-700', 'bg-blue-50');
+            else if (selected === 'Female') lf.classList.add('border-pink-600', 'bg-pink-50');
+            document.getElementById('err-gender').classList.add('hidden');
+        }
+
+        function calculateAgeFromDOB() {
+            const dobInput = document.getElementById('dob').value;
+            if (!dobInput) return;
+            const dob = new Date(dobInput);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+            if (age >= 15 && age <= 105) {
+                document.getElementById('age').value = age;
+                document.getElementById('err-age').classList.add('hidden');
+                saveDraftFields();
+            }
+        }
+
+        function readFormFields() {
+            return {
+                school: document.getElementById('school').value,
+                fullName: document.getElementById('fullName').value.trim(),
+                shortName: document.getElementById('shortName').value.trim(),
+                dob: document.getElementById('dob').value,
+                ageVal: document.getElementById('age').value.trim(),
+                gender: document.querySelector('input[name="gender"]:checked')?.value || '',
+                passOutYear: document.getElementById('passOutYear').value,
+                whatsappRaw: document.getElementById('whatsapp').value.trim()
+            };
+        }
+
+        function validateAndBuildRecord(showErrors) {
+            const f = readFormFields();
+            const errIds = ['err-school', 'err-fullName', 'err-age', 'err-gender', 'err-year', 'err-whatsapp'];
+            if (showErrors) errIds.forEach(id => document.getElementById(id).classList.add('hidden'));
+
+            let isValid = true;
+            const show = (id) => { if (showErrors) document.getElementById(id).classList.remove('hidden'); };
+
+            if (!f.school) { show('err-school'); isValid = false; }
+            if (f.fullName.length < 2) { show('err-fullName'); isValid = false; }
+            if (!f.ageVal || isNaN(f.ageVal) || Number(f.ageVal) < 15 || Number(f.ageVal) > 105) { show('err-age'); isValid = false; }
+            if (!f.gender) { show('err-gender'); isValid = false; }
+            if (!f.passOutYear) { show('err-year'); isValid = false; }
+            const digitsOnly = f.whatsappRaw.replace(/\D/g, '');
+            if (digitsOnly.length < 9 || digitsOnly.length > 15) { show('err-whatsapp'); isValid = false; }
+
+            if (!isValid) return null;
+
+            return {
+                id: 'entry-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                fullName: f.fullName,
+                shortName: f.shortName || f.fullName.split(' ')[0],
+                school: f.school,
+                dob: f.dob || '-',
+                age: Number(f.ageVal),
+                gender: f.gender,
+                passOutYear: Number(f.passOutYear),
+                whatsapp: f.whatsappRaw,
+                createdAt: new Date().toISOString()
+            };
+        }
+
+        async function addRecordToForm() {
+            const record = validateAndBuildRecord(true);
+            if (!record) {
+                showToast(t('toast_fill'), 'error');
+                return;
+            }
+
+            pendingRecords.push(record);
+            savePendingRecords();
+            resetForm();
+
+            const submitBtn = document.getElementById('submit-btn');
+            const setBusy = (busy) => {
+                submitBtn.disabled = busy;
+                submitBtn.classList.toggle('opacity-70', busy);
+                submitBtn.classList.toggle('cursor-not-allowed', busy);
+            };
+
+            // Native Apps Script bridge when hosted via doGet() (reliable on mobile & iOS)
+            if (window.google && google.script && google.script.run) {
+                setBusy(true);
+                google.script.run
+                    .withSuccessHandler(() => {
+                        setBusy(false);
+                        showToast(t('toast_synced'), 'success');
+                    })
+                    .withFailureHandler(() => {
+                        setBusy(false);
+                        showToast(t('toast_sync_err'), 'info');
+                    })
+                    .saveAlumniRecord(record);
+                return;
+            }
+
+            const scriptUrl = getScriptUrl();
+            if (scriptUrl && scriptUrl.startsWith('https://')) {
+                setBusy(true);
+                const formData = new FormData();
+                Object.keys(record).forEach(k => formData.append(k, record[k]));
+                try {
+                    await fetch(scriptUrl, { method: 'POST', mode: 'no-cors', body: formData });
+                    showToast(t('toast_synced'), 'success');
+                } catch (err) {
+                    showToast(t('toast_sync_err'), 'info');
+                } finally {
+                    setBusy(false);
+                }
+            } else {
+                showToast(t('toast_added'), 'success');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('alumni-form').reset();
+            document.getElementById('label-male').classList.remove('border-blue-700', 'bg-blue-50');
+            document.getElementById('label-female').classList.remove('border-pink-600', 'bg-pink-50');
+            ['err-school', 'err-fullName', 'err-age', 'err-gender', 'err-year', 'err-whatsapp'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            clearDraftFields();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let colors = 'bg-slate-900 text-white border-slate-700', icon = 'check-circle';
+            if (type === 'success') { colors = 'bg-emerald-900 text-white border-emerald-700'; icon = 'check-circle-2'; }
+            else if (type === 'error') { colors = 'bg-red-900 text-white border-red-700'; icon = 'alert-circle'; }
+            else if (type === 'info') { colors = 'bg-slate-800 text-white border-slate-600'; icon = 'info'; }
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i><span></span>`;
+            toast.querySelector('span').textContent = message;
+            container.appendChild(toast);
+            safeCreateIcons();
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3500);
+        }
+    </script>
+</body>
+
+</html>
