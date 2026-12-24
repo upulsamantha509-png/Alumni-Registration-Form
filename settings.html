@@ -278,18 +278,22 @@
                     </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label for="cfg-pw-records" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="pw_records_label">Records Added මුරපදය (Records Password)</label>
+                            <label for="cfg-pw-records" class="block text-xs font-semibold text-slate-700 mb-1"
+                                data-i18n="pw_records_label">Records Added මුරපදය (Records Password)</label>
                             <input type="text" id="cfg-pw-records" placeholder="Upul 123"
                                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
                         </div>
                         <div>
-                            <label for="cfg-pw-settings" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="pw_settings_label">Settings මුරපදය (Settings Password)</label>
+                            <label for="cfg-pw-settings" class="block text-xs font-semibold text-slate-700 mb-1"
+                                data-i18n="pw_settings_label">Settings මුරපදය (Settings Password)</label>
                             <input type="text" id="cfg-pw-settings" placeholder="samantha123"
                                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
                         </div>
                     </div>
                     <div>
-                        <button type="button" onclick="savePasswords()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 px-4 rounded-lg text-sm transition cursor-pointer" data-i18n="btn_save_pw">
+                        <button type="button" onclick="savePasswords()"
+                            class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 px-4 rounded-lg text-sm transition cursor-pointer"
+                            data-i18n="btn_save_pw">
                             මුරපද සුරකින්න
                         </button>
                     </div>
@@ -303,20 +307,25 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-base font-bold text-slate-900">⚡ Zero-Downtime System Updater Engine</span>
-                        <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Static &amp; GitHub Ready</span>
+                        <span
+                            class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Static
+                            &amp; GitHub Ready</span>
                     </div>
                     <p class="text-xs text-slate-500 mt-1">
-                        Package a clean release bundle (.zip) of your records, config, and CSV, or upload a .zip package to hot-swap data &amp; settings with automatic rollback protection.
+                        Package a clean release bundle (.zip) of your records, config, and CSV, or upload a .zip package
+                        to hot-swap data &amp; settings with automatic rollback protection.
                     </p>
                 </div>
-                <button type="button" onclick="restoreRollbackSnapshot()" id="btn-rollback" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition cursor-pointer">
+                <button type="button" onclick="restoreRollbackSnapshot()" id="btn-rollback"
+                    class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition cursor-pointer">
                     ↺ Rollback Previous State
                 </button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Runtime &amp; Storage</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Runtime &amp; Storage
+                    </div>
                     <div class="text-xs font-bold text-slate-800 mt-0.5">v2.0 · Browser LocalStorage</div>
                 </div>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
@@ -325,7 +334,8 @@
                 </div>
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
                     <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rollback Protection</div>
-                    <div id="rollback-status" class="text-xs font-bold text-slate-700 mt-0.5">Auto-created before swap</div>
+                    <div id="rollback-status" class="text-xs font-bold text-slate-700 mt-0.5">Auto-created before swap
+                    </div>
                 </div>
             </div>
 
@@ -334,14 +344,17 @@
                 <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/40">
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">📦 1. Prepare Release Package (.zip)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Package records, settings, logo, and CSV into a clean .zip bundle.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Package records, settings, logo, and CSV into a clean
+                            .zip bundle.</p>
                     </div>
                     <div>
-                        <label for="zip-release-label" class="block text-xs font-semibold text-slate-700 mb-1">Release Label (optional)</label>
+                        <label for="zip-release-label" class="block text-xs font-semibold text-slate-700 mb-1">Release
+                            Label (optional)</label>
                         <input type="text" id="zip-release-label" placeholder="e.g. v2.1.0-backup"
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
                     </div>
-                    <button type="button" onclick="buildReleaseZip()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer flex items-center justify-center gap-2 shadow-sm">
+                    <button type="button" onclick="buildReleaseZip()"
+                        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer flex items-center justify-center gap-2 shadow-sm">
                         <span>📦 Build Release Package (.zip)</span>
                     </button>
                 </div>
@@ -350,16 +363,19 @@
                 <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/40">
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">📤 2. Upload &amp; Stage Update (.zip)</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Upload a .zip update bundle from your device to stage it for deployment.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Upload a .zip update bundle from your device to stage
+                            it for deployment.</p>
                     </div>
                     <div id="zip-drop-zone" onclick="document.getElementById('zip-upload-input').click()"
                         class="border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/30 rounded-xl p-5 text-center cursor-pointer transition">
                         <i data-lucide="folder-archive" class="w-7 h-7 text-amber-500 mx-auto mb-1.5"></i>
                         <div class="text-xs font-bold text-indigo-700">Click or Drag &amp; Drop .zip Package</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">Supports .zip bundles created by this engine</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Supports .zip bundles created by this engine
+                        </div>
                     </div>
                     <input type="file" id="zip-upload-input" accept=".zip,application/zip" class="hidden">
-                    <div id="staged-zip-status" class="text-xs text-slate-500 text-center">No staged package currently in queue.</div>
+                    <div id="staged-zip-status" class="text-xs text-slate-500 text-center">No staged package currently
+                        in queue.</div>
                 </div>
             </div>
 
@@ -368,11 +384,19 @@
                     class="bg-emerald-500/60 text-white font-semibold py-2.5 px-5 rounded-xl text-sm transition cursor-not-allowed flex items-center gap-2">
                     <span>⚡ Deploy Zero-Downtime Hot-Swap Now</span>
                 </button>
-                <span class="text-[11px] text-slate-400">Zero-Downtime Trigger: Atomic LocalStorage Swap + Auto-Rollback</span>
+                <span class="text-[11px] text-slate-400">Zero-Downtime Trigger: Atomic LocalStorage Swap +
+                    Auto-Rollback</span>
             </div>
         </div>
 
     </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto w-full no-print">
+        <div class="max-w-4xl mx-auto px-4 text-center text-xs text-slate-500">
+            Seevali Central College &amp; St. Aloysius College - Alumni Information System &copy; 2026 - Developed by <a href="https://uksamantha.blogspot.com/" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-blue-700 underline decoration-slate-300 hover:decoration-blue-700 transition">Samantha Samaranayake</a>.
+        </div>
+    </footer>
 
     <script>
         const STORAGE_KEY = 'sivali_aloysius_entry_form_v2';
@@ -391,7 +415,7 @@
             try {
                 const raw = localStorage.getItem(PASSWORDS_KEY);
                 if (raw) return JSON.parse(raw) || {};
-            } catch (e) {}
+            } catch (e) { }
             return {};
         }
 
@@ -782,7 +806,7 @@
             const setPw = document.getElementById('cfg-pw-settings').value.trim() || DEFAULT_SETTINGS_PASSWORD;
             try {
                 localStorage.setItem(PASSWORDS_KEY, JSON.stringify({ records: recPw, settings: setPw }));
-            } catch (e) {}
+            } catch (e) { }
             showToast(t('toast_pw_saved'), 'success');
         }
 
@@ -804,7 +828,7 @@
             zip.file('records.json', JSON.stringify(pendingRecords, null, 2));
 
             let cfgObj = {};
-            try { cfgObj = JSON.parse(localStorage.getItem(FORM_CONFIG_KEY) || '{}'); } catch (e) {}
+            try { cfgObj = JSON.parse(localStorage.getItem(FORM_CONFIG_KEY) || '{}'); } catch (e) { }
             const settingsBundle = {
                 scriptUrl: localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL,
                 formConfig: cfgObj,
@@ -861,7 +885,7 @@
             try {
                 if (localStorage.getItem(ROLLBACK_KEY)) btn.classList.remove('hidden');
                 else btn.classList.add('hidden');
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function deployStagedZip() {
@@ -915,7 +939,7 @@
                 loadPasswords();
                 updateRecordCounter();
                 showToast('Rolled back to previous state!', 'info');
-            } catch (e) {}
+            } catch (e) { }
         }
 
         document.getElementById('zip-upload-input').addEventListener('change', (e) => {
