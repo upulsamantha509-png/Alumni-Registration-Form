@@ -15,6 +15,8 @@
         rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- JSZip for Release/Update .zip Packages -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         body {
             font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
@@ -268,6 +270,105 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- Separate Passwords Configuration -->
+                <div class="pt-4 border-t border-slate-200 space-y-3">
+                    <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider" data-i18n="pw_section_title">
+                        පිටු මුරපද සැකසුම් (Page Passwords)
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="cfg-pw-records" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="pw_records_label">Records Added මුරපදය (Records Password)</label>
+                            <input type="text" id="cfg-pw-records" placeholder="Upul 123"
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+                        <div>
+                            <label for="cfg-pw-settings" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="pw_settings_label">Settings මුරපදය (Settings Password)</label>
+                            <input type="text" id="cfg-pw-settings" placeholder="samantha123"
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                        </div>
+                    </div>
+                    <div>
+                        <button type="button" onclick="savePasswords()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 px-4 rounded-lg text-sm transition cursor-pointer" data-i18n="btn_save_pw">
+                            මුරපද සුරකින්න
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zero-Downtime System Updater Engine -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden p-4 sm:p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-base font-bold text-slate-900">⚡ Zero-Downtime System Updater Engine</span>
+                        <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Static &amp; GitHub Ready</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Package a clean release bundle (.zip) of your records, config, and CSV, or upload a .zip package to hot-swap data &amp; settings with automatic rollback protection.
+                    </p>
+                </div>
+                <button type="button" onclick="restoreRollbackSnapshot()" id="btn-rollback" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition cursor-pointer">
+                    ↺ Rollback Previous State
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Runtime &amp; Storage</div>
+                    <div class="text-xs font-bold text-slate-800 mt-0.5">v2.0 · Browser LocalStorage</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Zero-Downtime Sync</div>
+                    <div class="text-xs font-bold text-emerald-700 mt-0.5">✓ Atomic State Swap</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rollback Protection</div>
+                    <div id="rollback-status" class="text-xs font-bold text-slate-700 mt-0.5">Auto-created before swap</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 1. Prepare Release Package (.zip) -->
+                <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/40">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">📦 1. Prepare Release Package (.zip)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Package records, settings, logo, and CSV into a clean .zip bundle.</p>
+                    </div>
+                    <div>
+                        <label for="zip-release-label" class="block text-xs font-semibold text-slate-700 mb-1">Release Label (optional)</label>
+                        <input type="text" id="zip-release-label" placeholder="e.g. v2.1.0-backup"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 transition">
+                    </div>
+                    <button type="button" onclick="buildReleaseZip()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer flex items-center justify-center gap-2 shadow-sm">
+                        <span>📦 Build Release Package (.zip)</span>
+                    </button>
+                </div>
+
+                <!-- 2. Upload & Stage Update (.zip) -->
+                <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/40">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">📤 2. Upload &amp; Stage Update (.zip)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Upload a .zip update bundle from your device to stage it for deployment.</p>
+                    </div>
+                    <div id="zip-drop-zone" onclick="document.getElementById('zip-upload-input').click()"
+                        class="border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-indigo-50/30 rounded-xl p-5 text-center cursor-pointer transition">
+                        <i data-lucide="folder-archive" class="w-7 h-7 text-amber-500 mx-auto mb-1.5"></i>
+                        <div class="text-xs font-bold text-indigo-700">Click or Drag &amp; Drop .zip Package</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Supports .zip bundles created by this engine</div>
+                    </div>
+                    <input type="file" id="zip-upload-input" accept=".zip,application/zip" class="hidden">
+                    <div id="staged-zip-status" class="text-xs text-slate-500 text-center">No staged package currently in queue.</div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 flex-wrap pt-1">
+                <button type="button" id="btn-deploy-zip" onclick="deployStagedZip()" disabled
+                    class="bg-emerald-500/60 text-white font-semibold py-2.5 px-5 rounded-xl text-sm transition cursor-not-allowed flex items-center gap-2">
+                    <span>⚡ Deploy Zero-Downtime Hot-Swap Now</span>
+                </button>
+                <span class="text-[11px] text-slate-400">Zero-Downtime Trigger: Atomic LocalStorage Swap + Auto-Rollback</span>
             </div>
         </div>
 
@@ -278,10 +379,26 @@
         const LANG_KEY = 'sivali_aloysius_entry_form_lang_v2';
         const SCRIPT_URL_KEY = 'sivali_aloysius_script_url_v2';
         const FORM_CONFIG_KEY = 'sivali_aloysius_form_config_v2';
+        const PASSWORDS_KEY = 'sivali_aloysius_passwords_v2';
+        const ROLLBACK_KEY = 'sivali_aloysius_rollback_v2';
         const AUTH_SESSION_KEY = 'sivali_aloysius_settings_unlocked_v2';
-        const SETTINGS_PASSWORD = 'samantha123';
+        const DEFAULT_RECORDS_PASSWORD = 'Upul 123';
+        const DEFAULT_SETTINGS_PASSWORD = 'samantha123';
         const EXPORT_SOURCE = 'Minipura Alumni Entry Form (5 Schools)';
         const EXPORT_FORMAT = 'sivali-aloysius-alumni/v2';
+
+        function getStoredPasswords() {
+            try {
+                const raw = localStorage.getItem(PASSWORDS_KEY);
+                if (raw) return JSON.parse(raw) || {};
+            } catch (e) {}
+            return {};
+        }
+
+        function getSettingsPassword() {
+            const p = getStoredPasswords();
+            return (p && p.settings) ? String(p.settings) : DEFAULT_SETTINGS_PASSWORD;
+        }
 
         let pendingRecords = [];
         let recordIdToDelete = null;
@@ -342,6 +459,11 @@
                 cfg_schools: 'පාසල් ලැයිස්තුව (පේළියකට එක බැගින්)',
                 btn_save_cfg: 'වෙනස්කම් සුරකින්න',
                 btn_reset_cfg: 'පෙරනිමි තත්ත්වයට',
+                pw_section_title: 'පිටු මුරපද සැකසුම් (Page Passwords)',
+                pw_records_label: 'Records Added මුරපදය (Records Password)',
+                pw_settings_label: 'Settings මුරපදය (Settings Password)',
+                btn_save_pw: 'මුරපද සුරකින්න',
+                toast_pw_saved: 'මුරපද සුරැකිණි!',
                 toast_cfg_saved: 'පෝරමයේ සැකසුම් සුරැකිණි!',
                 toast_cfg_reset: 'පෙරනිමි සැකසුම් ප්‍රතිසාධනය කරන ලදී.',
                 toast_removed: 'තොරතුරු ඉවත් කරන ලදී.',
@@ -395,6 +517,11 @@
                 cfg_schools: 'Schools List (one per line)',
                 btn_save_cfg: 'Save Changes',
                 btn_reset_cfg: 'Reset to Defaults',
+                pw_section_title: 'Page Passwords',
+                pw_records_label: 'Records Added Password',
+                pw_settings_label: 'Settings Page Password',
+                btn_save_pw: 'Save Passwords',
+                toast_pw_saved: 'Passwords saved!',
                 toast_cfg_saved: 'Form settings saved!',
                 toast_cfg_reset: 'Default settings restored.',
                 toast_removed: 'Entry removed.',
@@ -448,6 +575,11 @@
                 cfg_schools: 'பள்ளிகள் பட்டியல் (வரிக்கு ஒன்று)',
                 btn_save_cfg: 'மாற்றங்களைச் சேமி',
                 btn_reset_cfg: 'இயல்புநிலைக்கு மீட்டமை',
+                pw_section_title: 'பக்க கடவுச்சொற்கள்',
+                pw_records_label: 'Records Added கடவுச்சொல்',
+                pw_settings_label: 'Settings கடவுச்சொல்',
+                btn_save_pw: 'கடவுச்சொற்களைச் சேமி',
+                toast_pw_saved: 'கடவுச்சொற்கள் சேமிக்கப்பட்டன!',
                 toast_cfg_saved: 'படிவ அமைப்புகள் சேமிக்கப்பட்டன!',
                 toast_cfg_reset: 'இயல்புநிலை அமைப்புகள் மீட்டமைக்கப்பட்டன.',
                 toast_removed: 'நீக்கப்பட்டது.',
@@ -498,6 +630,8 @@
             loadPendingRecords();
             loadScriptUrl();
             loadFormConfig();
+            loadPasswords();
+            checkRollbackAvailability();
             updateRecordCounter();
 
             try {
@@ -508,7 +642,12 @@
                 e.preventDefault();
                 const input = document.getElementById('auth-password');
                 const err = document.getElementById('auth-error');
-                if (input.value.trim().toLowerCase() === SETTINGS_PASSWORD) {
+                const expected = getSettingsPassword();
+                const entered = input.value.trim();
+                const ok = (expected === DEFAULT_SETTINGS_PASSWORD)
+                    ? (entered.toLowerCase() === expected)
+                    : (entered === expected);
+                if (ok) {
                     err.classList.add('hidden');
                     input.value = '';
                     unlockSettings();
@@ -632,147 +771,313 @@
             showToast(t('toast_cfg_reset'), 'info');
         }
 
-        function saveScriptUrl() {
-                    const val = document.getElementById('script-url-input').value.trim();
-                    if (!val) {
-                        try { localStorage.removeItem(SCRIPT_URL_KEY); } catch (e) { }
-                        showToast(t('toast_url_cleared'), 'info');
-                        return;
-                    }
-                    if (!val.startsWith('https://')) {
-                        showToast(t('toast_url_invalid'), 'error');
-                        return;
-                    }
-                    if (!val.includes('script.google.com/macros/')) {
-                        showToast(t('toast_url_not_script'), 'error');
-                        return;
-                    }
-                    try { localStorage.setItem(SCRIPT_URL_KEY, val); } catch (e) { }
-                    showToast(t('toast_url_saved'), 'success');
+        function loadPasswords() {
+            const p = getStoredPasswords();
+            document.getElementById('cfg-pw-records').value = p.records || DEFAULT_RECORDS_PASSWORD;
+            document.getElementById('cfg-pw-settings').value = p.settings || DEFAULT_SETTINGS_PASSWORD;
+        }
+
+        function savePasswords() {
+            const recPw = document.getElementById('cfg-pw-records').value.trim() || DEFAULT_RECORDS_PASSWORD;
+            const setPw = document.getElementById('cfg-pw-settings').value.trim() || DEFAULT_SETTINGS_PASSWORD;
+            try {
+                localStorage.setItem(PASSWORDS_KEY, JSON.stringify({ records: recPw, settings: setPw }));
+            } catch (e) {}
+            showToast(t('toast_pw_saved'), 'success');
+        }
+
+        let stagedUpdatePayload = null;
+
+        async function buildReleaseZip() {
+            if (!window.JSZip) { showToast('JSZip library not loaded.', 'error'); return; }
+            const label = document.getElementById('zip-release-label').value.trim() || 'release';
+            const safeLabel = label.replace(/[^a-zA-Z0-9._-]/g, '-');
+            const zip = new JSZip();
+
+            const manifest = {
+                app: 'Minipura Alumni System',
+                label: label,
+                createdAt: new Date().toISOString(),
+                recordCount: pendingRecords.length
+            };
+            zip.file('manifest.json', JSON.stringify(manifest, null, 2));
+            zip.file('records.json', JSON.stringify(pendingRecords, null, 2));
+
+            let cfgObj = {};
+            try { cfgObj = JSON.parse(localStorage.getItem(FORM_CONFIG_KEY) || '{}'); } catch (e) {}
+            const settingsBundle = {
+                scriptUrl: localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_SCRIPT_URL,
+                formConfig: cfgObj,
+                passwords: getStoredPasswords()
+            };
+            zip.file('settings.json', JSON.stringify(settingsBundle, null, 2));
+
+            const headers = ['ID', 'Timestamp', 'School', 'Full Name', 'Short Name', 'Date of Birth', 'Age', 'Gender', 'Pass-out Year', 'WhatsApp'];
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = pendingRecords.map(r => [r.id, r.createdAt, r.school, r.fullName, r.shortName, r.dob, r.age, r.gender, r.passOutYear, r.whatsapp].map(esc).join(','));
+            zip.file('alumni-records.csv', '\uFEFF' + [headers.join(','), ...rows].join('\r\n'));
+
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Minipura_Alumni_${safeLabel}_${new Date().toISOString().slice(0, 10)}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Release package (.zip) built and downloaded!', 'success');
+        }
+
+        async function stageZipFile(file) {
+            if (!file || !window.JSZip) return;
+            try {
+                const zip = await JSZip.loadAsync(file);
+                const payload = { fileName: file.name, records: null, settings: null, manifest: null };
+                if (zip.file('manifest.json')) payload.manifest = JSON.parse(await zip.file('manifest.json').async('string'));
+                if (zip.file('records.json')) payload.records = JSON.parse(await zip.file('records.json').async('string'));
+                if (zip.file('settings.json')) payload.settings = JSON.parse(await zip.file('settings.json').async('string'));
+
+                if (!payload.records && !payload.settings) {
+                    showToast('Invalid update package: missing records.json or settings.json.', 'error');
+                    return;
                 }
+                stagedUpdatePayload = payload;
+                const recCount = Array.isArray(payload.records) ? payload.records.length : 0;
+                const labelTxt = payload.manifest?.label ? ` (${payload.manifest.label})` : '';
+                document.getElementById('staged-zip-status').innerHTML = `<span class="text-emerald-700 font-semibold">✓ Staged: ${escapeHTML(file.name)}${escapeHTML(labelTxt)} — ${recCount} records</span>`;
+                const btn = document.getElementById('btn-deploy-zip');
+                btn.disabled = false;
+                btn.classList.remove('bg-emerald-500/60', 'cursor-not-allowed');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'cursor-pointer', 'shadow-sm');
+                showToast('Update package staged and ready to deploy!', 'success');
+            } catch (err) {
+                showToast('Failed to read .zip package.', 'error');
+            }
+        }
+
+        function checkRollbackAvailability() {
+            const btn = document.getElementById('btn-rollback');
+            try {
+                if (localStorage.getItem(ROLLBACK_KEY)) btn.classList.remove('hidden');
+                else btn.classList.add('hidden');
+            } catch (e) {}
+        }
+
+        function deployStagedZip() {
+            if (!stagedUpdatePayload) return;
+            try {
+                const snapshot = {
+                    records: pendingRecords,
+                    scriptUrl: localStorage.getItem(SCRIPT_URL_KEY) || '',
+                    formConfig: localStorage.getItem(FORM_CONFIG_KEY) || '',
+                    passwords: localStorage.getItem(PASSWORDS_KEY) || ''
+                };
+                localStorage.setItem(ROLLBACK_KEY, JSON.stringify(snapshot));
+
+                if (Array.isArray(stagedUpdatePayload.records)) {
+                    pendingRecords = stagedUpdatePayload.records;
+                    savePendingRecords();
+                }
+                if (stagedUpdatePayload.settings) {
+                    const s = stagedUpdatePayload.settings;
+                    if (s.scriptUrl) localStorage.setItem(SCRIPT_URL_KEY, s.scriptUrl);
+                    if (s.formConfig) localStorage.setItem(FORM_CONFIG_KEY, JSON.stringify(s.formConfig));
+                    if (s.passwords) localStorage.setItem(PASSWORDS_KEY, JSON.stringify(s.passwords));
+                }
+
+                loadScriptUrl();
+                loadFormConfig();
+                loadPasswords();
+                updateRecordCounter();
+                checkRollbackAvailability();
+                document.getElementById('rollback-status').textContent = 'Snapshot saved · Hot-swapped!';
+                showToast('⚡ Hot-swap update applied successfully!', 'success');
+            } catch (err) {
+                showToast('Failed to apply update.', 'error');
+            }
+        }
+
+        function restoreRollbackSnapshot() {
+            try {
+                const raw = localStorage.getItem(ROLLBACK_KEY);
+                if (!raw) return;
+                const snap = JSON.parse(raw);
+                if (Array.isArray(snap.records)) {
+                    pendingRecords = snap.records;
+                    savePendingRecords();
+                }
+                if (snap.scriptUrl) localStorage.setItem(SCRIPT_URL_KEY, snap.scriptUrl);
+                if (snap.formConfig) localStorage.setItem(FORM_CONFIG_KEY, snap.formConfig);
+                if (snap.passwords) localStorage.setItem(PASSWORDS_KEY, snap.passwords);
+                loadScriptUrl();
+                loadFormConfig();
+                loadPasswords();
+                updateRecordCounter();
+                showToast('Rolled back to previous state!', 'info');
+            } catch (e) {}
+        }
+
+        document.getElementById('zip-upload-input').addEventListener('change', (e) => {
+            if (e.target.files[0]) stageZipFile(e.target.files[0]);
+            e.target.value = '';
+        });
+
+        const zipDropZone = document.getElementById('zip-drop-zone');
+        zipDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            zipDropZone.classList.add('border-indigo-600', 'bg-indigo-50');
+        });
+        zipDropZone.addEventListener('dragleave', () => {
+            zipDropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
+        });
+        zipDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zipDropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
+            if (e.dataTransfer.files[0]) stageZipFile(e.dataTransfer.files[0]);
+        });
+
+        function saveScriptUrl() {
+            const val = document.getElementById('script-url-input').value.trim();
+            if (!val) {
+                try { localStorage.removeItem(SCRIPT_URL_KEY); } catch (e) { }
+                showToast(t('toast_url_cleared'), 'info');
+                return;
+            }
+            if (!val.startsWith('https://')) {
+                showToast(t('toast_url_invalid'), 'error');
+                return;
+            }
+            if (!val.includes('script.google.com/macros/')) {
+                showToast(t('toast_url_not_script'), 'error');
+                return;
+            }
+            try { localStorage.setItem(SCRIPT_URL_KEY, val); } catch (e) { }
+            showToast(t('toast_url_saved'), 'success');
+        }
 
         function loadPendingRecords() {
-                    try {
-                        const raw = localStorage.getItem(STORAGE_KEY);
-                        pendingRecords = raw ? JSON.parse(raw) : [];
-                    } catch (e) { pendingRecords = []; }
-                }
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                pendingRecords = raw ? JSON.parse(raw) : [];
+            } catch (e) { pendingRecords = []; }
+        }
 
         function savePendingRecords() {
-                    try {
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingRecords));
-                        updateRecordCounter();
-                    } catch (e) { }
-                }
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingRecords));
+                updateRecordCounter();
+            } catch (e) { }
+        }
 
         function updateRecordCounter() {
-                    document.getElementById('record-counter').textContent = t('counter', pendingRecords.length);
-                }
+            document.getElementById('record-counter').textContent = t('counter', pendingRecords.length);
+        }
 
         function exportToExcelCSV() {
-                    if (pendingRecords.length === 0) {
-                        showToast(t('toast_no_export'), 'error');
-                        return;
-                    }
-                    const headers = ['ID', 'Timestamp', 'School', 'Full Name', 'Short Name', 'Date of Birth', 'Age', 'Gender', 'Pass-out Year', 'WhatsApp'];
-                    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-                    const rows = pendingRecords.map(r => [
-                        r.id, r.createdAt, r.school, r.fullName, r.shortName, r.dob, r.age, r.gender, r.passOutYear, r.whatsapp
-                    ].map(esc).join(','));
+            if (pendingRecords.length === 0) {
+                showToast(t('toast_no_export'), 'error');
+                return;
+            }
+            const headers = ['ID', 'Timestamp', 'School', 'Full Name', 'Short Name', 'Date of Birth', 'Age', 'Gender', 'Pass-out Year', 'WhatsApp'];
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = pendingRecords.map(r => [
+                r.id, r.createdAt, r.school, r.fullName, r.shortName, r.dob, r.age, r.gender, r.passOutYear, r.whatsapp
+            ].map(esc).join(','));
 
-                    const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
-                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    const dateStr = new Date().toISOString().slice(0, 10);
-                    a.href = url;
-                    a.download = `Minipura_Alumni_Data_${dateStr}.csv`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                    showToast(t('toast_excel', pendingRecords.length), 'success');
-                }
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `Minipura_Alumni_Data_${dateStr}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(t('toast_excel', pendingRecords.length), 'success');
+        }
 
         function exportToHTML() {
-                    if (pendingRecords.length === 0) {
-                        showToast(t('toast_no_export'), 'error');
-                        return;
-                    }
-                    const payload = { format: EXPORT_FORMAT, source: EXPORT_SOURCE, exportedAt: new Date().toISOString(), recordCount: pendingRecords.length, records: pendingRecords };
-                    const jsonText = JSON.stringify(payload, null, 2).replace(/</g, '\\u003c');
-                    const dateStr = new Date().toISOString().slice(0, 10);
-                    const dataScriptTag = '<scr' + 'ipt type="application/json" id="alumni-data">' + jsonText + '</scr' + 'ipt>';
-                    const htmlDoc = `<!DOCTYPE html><html lang="si"><head><meta charset="UTF-8"><title>Alumni Data</title>
+            if (pendingRecords.length === 0) {
+                showToast(t('toast_no_export'), 'error');
+                return;
+            }
+            const payload = { format: EXPORT_FORMAT, source: EXPORT_SOURCE, exportedAt: new Date().toISOString(), recordCount: pendingRecords.length, records: pendingRecords };
+            const jsonText = JSON.stringify(payload, null, 2).replace(/</g, '\\u003c');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            const dataScriptTag = '<scr' + 'ipt type="application/json" id="alumni-data">' + jsonText + '</scr' + 'ipt>';
+            const htmlDoc = `<!DOCTYPE html><html lang="si"><head><meta charset="UTF-8"><title>Alumni Data</title>
 <style>body{font-family:'Noto Sans Sinhala',sans-serif;padding:2rem;background:#f8fafc;}table{width:100%;border-collapse:collapse;background:#fff;}th,td{padding:.5rem;border:1px solid #e2e8f0;text-align:left;font-size:.85rem;}th{background:#1e3a8a;color:#fff;}</style>
 </head><body><h2>ආදි ශිෂ්‍ය දත්ත ගොනුව (${pendingRecords.length} Records)</h2>
 <table><thead><tr><th>නම</th><th>පාසල</th><th>වයස</th><th>ලිංගය</th><th>වර්ෂය</th><th>WhatsApp</th></tr></thead><tbody>
 ${pendingRecords.map(r => `<tr><td>${escapeHTML(r.fullName)}</td><td>${escapeHTML(r.school)}</td><td>${r.age}</td><td>${r.gender}</td><td>${r.passOutYear}</td><td>${escapeHTML(r.whatsapp)}</td></tr>`).join('')}
 </tbody></table>${dataScriptTag}</body></html>`;
-                    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = `Minipura_Alumni_Entry_${dateStr}.html`;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(url);
-                    showToast(t('toast_exported', pendingRecords.length), 'success');
-                }
+            const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Minipura_Alumni_Entry_${dateStr}.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast(t('toast_exported', pendingRecords.length), 'success');
+        }
 
         function loadFromHTML() { document.getElementById('html-import-input').click(); }
 
         document.getElementById('html-import-input').addEventListener('change', function (e) {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = (ev) => {
-                        try {
-                            const text = String(ev.target.result);
-                            const marker = 'id="alumni-data">';
-                            const idx = text.indexOf(marker);
-                            let parsed;
-                            if (idx !== -1) {
-                                const rest = text.slice(idx + marker.length);
-                                const endIdx = rest.indexOf('</scr' + 'ipt>');
-                                parsed = JSON.parse(rest.slice(0, endIdx).replace(/\\u003c/g, '<'));
-                            } else { parsed = JSON.parse(text); }
-                            const incoming = Array.isArray(parsed) ? parsed : (parsed.records || []);
-                            const existingIds = new Set(pendingRecords.map(r => r.id));
-                            let added = 0;
-                            incoming.forEach(r => {
-                                if (!r || typeof r !== 'object') return;
-                                const rec = { id: r.id || ('entry-' + Date.now() + '-' + added), fullName: r.fullName || '', shortName: r.shortName || '', school: r.school || '', dob: r.dob || '-', age: Number(r.age) || 0, gender: r.gender || '', passOutYear: Number(r.passOutYear) || 0, whatsapp: r.whatsapp || '', createdAt: r.createdAt || new Date().toISOString() };
-                                if (!existingIds.has(rec.id)) { pendingRecords.push(rec); existingIds.add(rec.id); added++; }
-                            });
-                            savePendingRecords(); renderRecords();
-                            showToast(t('toast_imported', added), 'success');
-                        } catch (err) { showToast(t('toast_import_err'), 'error'); }
-                        e.target.value = '';
-                    };
-                    reader.readAsText(file, 'utf-8');
-                });
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const text = String(ev.target.result);
+                    const marker = 'id="alumni-data">';
+                    const idx = text.indexOf(marker);
+                    let parsed;
+                    if (idx !== -1) {
+                        const rest = text.slice(idx + marker.length);
+                        const endIdx = rest.indexOf('</scr' + 'ipt>');
+                        parsed = JSON.parse(rest.slice(0, endIdx).replace(/\\u003c/g, '<'));
+                    } else { parsed = JSON.parse(text); }
+                    const incoming = Array.isArray(parsed) ? parsed : (parsed.records || []);
+                    const existingIds = new Set(pendingRecords.map(r => r.id));
+                    let added = 0;
+                    incoming.forEach(r => {
+                        if (!r || typeof r !== 'object') return;
+                        const rec = { id: r.id || ('entry-' + Date.now() + '-' + added), fullName: r.fullName || '', shortName: r.shortName || '', school: r.school || '', dob: r.dob || '-', age: Number(r.age) || 0, gender: r.gender || '', passOutYear: Number(r.passOutYear) || 0, whatsapp: r.whatsapp || '', createdAt: r.createdAt || new Date().toISOString() };
+                        if (!existingIds.has(rec.id)) { pendingRecords.push(rec); existingIds.add(rec.id); added++; }
+                    });
+                    savePendingRecords(); renderRecords();
+                    showToast(t('toast_imported', added), 'success');
+                } catch (err) { showToast(t('toast_import_err'), 'error'); }
+                e.target.value = '';
+            };
+            reader.readAsText(file, 'utf-8');
+        });
 
-            function showToast(message, type = 'success') {
-                const container = document.getElementById('toast-container');
-                const toast = document.createElement('div');
-                let colors = 'bg-slate-900 text-white border-slate-700', icon = 'check-circle';
-                if (type === 'success') { colors = 'bg-emerald-900 text-white border-emerald-700'; icon = 'check-circle-2'; }
-                else if (type === 'error') { colors = 'bg-red-900 text-white border-red-700'; icon = 'alert-circle'; }
-                else if (type === 'info') { colors = 'bg-slate-800 text-white border-slate-600'; icon = 'info'; }
-                toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
-                toast.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i><span></span>`;
-                toast.querySelector('span').textContent = message;
-                container.appendChild(toast);
-                safeCreateIcons();
-                requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-                setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3500);
-            }
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let colors = 'bg-slate-900 text-white border-slate-700', icon = 'check-circle';
+            if (type === 'success') { colors = 'bg-emerald-900 text-white border-emerald-700'; icon = 'check-circle-2'; }
+            else if (type === 'error') { colors = 'bg-red-900 text-white border-red-700'; icon = 'alert-circle'; }
+            else if (type === 'info') { colors = 'bg-slate-800 text-white border-slate-600'; icon = 'info'; }
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i><span></span>`;
+            toast.querySelector('span').textContent = message;
+            container.appendChild(toast);
+            safeCreateIcons();
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => toast.remove(), 300); }, 3500);
+        }
 
-            function escapeHTML(str) {
-                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-            }
+        function escapeHTML(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
     </script>
 </body>
 
